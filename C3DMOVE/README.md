@@ -11,7 +11,7 @@
 3. `VS` → `R`, `C3DPROFILETEST`, `C3DPROFILEPREP` 순으로 진행한다. `CMOVE`에서 하늘색 캠을 회전한다.
 4. Enter로 확정하고 `C3DRESULT`에서 `MEAN-FRAME-MS`와 `COMMIT-TOTAL-MS`를 확인한다. 이전 버전과 같은 도면, 같은 누적각으로 비교한다.
 
-R19C의 AutoCAD 2022 실기 기록에서 확정은 5.8초와 8.3초, 이동 중 평균은 38.9 ms와 39.7 ms였다. R19D는 도면 재확인을 그대로 두고 그 안의 중복 계산을 줄였다. 모의 도면에서 센 LISP 연산 수는 이동 1회당 약 60%, 확정은 약 68% 이상 줄었다. **R19D의 AutoCAD 2022 처리 시간은 아직 측정하지 않았다.** [바뀐 계산과 유지한 검사](MOTION_PLAN.md#r19d-구동과-확정의-계산량)와 [실기 확인 항목](COLLISION_TESTS.md#r19d-구동과-확정-가속)을 참조한다.
+R19C의 AutoCAD 2022 실기 기록에서 확정은 5.8초와 8.3초, 이동 중 평균은 38.9 ms와 39.7 ms였다. R19D는 도면 재확인을 그대로 두고 그 안의 중복 계산을 줄였다. 모의 도면에서 센 LISP 연산 수는 이동 1회당 약 60%, 확정은 약 68% 이상 줄었다. R19D의 AutoCAD 2022 실기 기록은 [1건](reference/R19D_measurements.csv)이며 확정 4.9초, 이동 중 평균 27.5 ms다. 누적각과 입력 방식이 R19C 기록과 달라 같은 조건의 비교는 아니다. `U`·`REDO`, 저장 후 재개방, 롤러 모델은 아직 확인하지 않았다. [바뀐 계산과 유지한 검사](MOTION_PLAN.md#r19d-구동과-확정의-계산량)와 [실기 확인 항목](COLLISION_TESTS.md#r19d-구동과-확정-가속)을 참조한다.
 
 배포본은 `.build/out/`에 DLL 두 개가 있는 상태에서 `python3 -B build_profile_quick.py`로 조립한다. 제품 이름 R19D와 예제 파일 `C3DEX19D`는 관계가 없다.
 

@@ -492,7 +492,15 @@ AutoCAD 2022에서 확인할 항목이다. 절차와 `C3DRESULT` 필드 설명�
 
 두 건 모두 `DRAG_COMMITTED`, `COMMIT / PASS / PROFILE_SUPPORT`, `PROFILE_SINGLE_PUBLISH`, `GAP=0`이었고 미리보기 쓰기는 0회였다. 팔로워 높이 11.5371과 9.99992는 캠 윤곽을 따로 계산한 값과 일치한다. `HOLDS=1`은 키를 놓는 순간의 정상적인 보류(`JOG_INPUT_CHANGED`)다. 함께 온 `CANCELLED / USER_CANCELLED` 기록은 부품 선택 단계에서 취소한 결과이며 오류가 아니다.
 
-AutoCAD 2022에서 R19D로 확인할 항목이다.
+R19D 실기 기록은 1건이다([CSV](reference/R19D_measurements.csv)). 같은 도면을 마우스로 2.2바퀴 돌린 뒤 확정했다. 입력 방식과 누적각이 위의 두 건과 다르므로 비율은 참고값이다.
+
+| 누적각 | 이동 시도 | 평균 시도 (ms) | 목표 자세 (ms) | 화면 표시 (ms) | 확정 전체 (ms) | 도면 반영 구간 (ms) |
+|---:|---:|---:|---:|---:|---:|---:|
+| +796.205° | 394 | 27.5 | 6.2 | 20.3 | 4,860 | 4,391 |
+
+`DRAG_COMMITTED`, `COMMIT / PASS / PROFILE_SUPPORT`, `PROFILE_SINGLE_PUBLISH`, `GAP=0`, 미리보기 쓰기 0회다. 팔로워 높이 12.2775는 캠 윤곽을 따로 계산한 12.27751과 일치한다. 제품 이름은 `1.86.2-COLLISION-R19D`로 확인했다.
+
+AutoCAD 2022에서 R19D로 더 확인할 항목이다.
 
 - 19, 19B, 19C, 19D를 버전마다 같은 누적각으로 3회 이상 확정하고 `MEAN-FRAME-MS`, `COMMIT-TOTAL-MS`의 중앙값을 비교한다. R19C 값이 직접 비교 기준이다.
 - `COMMIT-IO`에 추가된 `LEDGER-READ`, `COMPARE`, `DECODE`, `GUARD`를 함께 기록한다. 남은 시간이 도면 판독인지 대조인지 이 값으로 구분한다.
