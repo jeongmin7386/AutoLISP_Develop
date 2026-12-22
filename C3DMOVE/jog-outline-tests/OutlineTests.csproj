@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <LangVersion>7.3</LangVersion>
+    <DefineConstants>$(DefineConstants);JOG_R10A</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../jog/OutlineGeometry.cs" />
+  </ItemGroup>
+</Project>

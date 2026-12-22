@@ -1,0 +1,33 @@
+# C3DMOVE · Claude Code 작업 안내
+
+AutoCAD 2022 x64에서 동작하는 기구 운동·간섭 검사 시험판이다. 사용자와 한국어로 소통한다.
+**이어서 개발하기 전에 [HANDOFF_R19C.md](HANDOFF_R19C.md)를 읽는다.** 특히 확정 실패와 Undo 처리 조건, 0절의 R19C 진행 상태를 확인한다.
+
+## 현재 상태
+
+- 최신 배포 후보는 `1.86.2-COLLISION-R19C`다. 비원형 캠의 확정을 한 번의 도면 반영으로 합쳤다. 모의 도면 검사까지 마쳤고 **AutoCAD 2022 실기 결과는 아직 없다.**
+- 비교 기준은 `1.86.2-COLLISION-R19B`다. [기준 ZIP](reference/C3DMOVE_R19B.zip)과 [실기 측정 3건](reference/R19B_measurements.csv)을 보존한다.
+- 다음 작업은 R19C 실기 비교다. 미리보기 최적화는 그 결과의 `MEAN-*-MS` 단계별 값을 보고 정한다.
+- `C3DEX19C_LIGHT.dxf`는 R19B에 이미 포함된 90면 비교 도면이다. 빌드 버전은 `C3DRESULT`의 `PRODUCT`로 확인한다.
+- 원래 Git의 마지막 커밋 `2039960`은 L24다. 이후 변경에는 Git 미등록 파일이 많다. 인계 ZIP은 작업 폴더 사본이며 Git 이력은 포함하지 않는다. 초기화·정리로 작업 파일을 잃지 않도록 한다.
+
+## 작업 위치와 기준
+
+1. 이 파일과 `build_profile_perf.py`가 함께 있는 폴더에서 작업한다. Windows에서는 Python 3.12와 `python -B`를 권장한다. Linux에서는 `python3 -B`를 쓸 수 있다.
+2. `release/*.lsp`는 바이트 단위로 고정된 L24 빌드 입력이다. 수정은 `src/`와 버전별 `*_patch.py`, `build_*.py`에서 한다. 조립된 코어와 로더는 빌드 결과물이다.
+3. R19B는 `build_profile_perf.py`, R19C는 `build_profile_fast.py`다. `build.py` 단독 실행은 초기 L27용이다. 빌드 스크립트는 부모 폴더에도 결과물을 쓴다.
+4. 입력은 Jog 25, 충돌은 Collision 13이다. DLL 재사용 시 입력 응답 `C3D_JOG_25 / ACAD2022 / L27-R19`를 유지한다. 같은 폴더의 코어 자동 로드 및 버전·크기·함수 검증을 보존한다.
+5. 우선 아래 명령으로 R19B 기준과 R19C를 확인한다. 전체 회귀는 `verify.py`이며 R19C까지 포함한다. 새 테스트 모듈은 이 파일의 목록에 추가한다.
+
+```sh
+python -B -c "from verify import verify_release; verify_release()"
+python -B -m unittest discover -s headless -p "test_profile_perf*.py" -v
+python -B -m unittest discover -s headless -p "test_perf_io.py" -v
+python -B -m unittest discover -s headless -p "test_profile_fast*.py" -v
+```
+
+## 지켜야 할 동작
+
+- 마우스·좌우 키, Shift 저속, Ctrl 미세 조정, Shift+휠 버튼 시점 회전, 가려짐과 모서리 표시를 유지한다. Enter·좌클릭은 마지막으로 표시된 허용 자세 확정, Esc는 이번 구동 시작 자세 복귀다.
+- 미리보기에서 엔티티와 저장 기록을 쓰지 않는다. 확정 시 원본과 실제 형상·메이트·간섭을 새로 검증한다. 변경 감지나 복구 불확실성을 성공으로 보고하지 않는다.
+- 성능은 동일 모델·조건의 `COMMIT-TOTAL-MS`와 `MEAN-FRAME-MS`로 비교한다. 실기, 모의 테스트, 계획을 구분한다. 배포 시 로더·코어·DLL·예제·한국어 시험 안내를 함께 제공한다.

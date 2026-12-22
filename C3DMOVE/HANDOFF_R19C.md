@@ -1,0 +1,159 @@
+# C3DMOVE 개발 인수인계 · L27 R19B → R19C
+
+**다음 작업은 비원형 캠의 자세 확정 시간을 줄이는 것이다.** AutoCAD 2022 x64에서 360면 평판 캠은 이동 중 평균 40.79 ms가 걸렸고 확정에는 16.343초가 걸렸다. 먼저 확정 과정에서 반복되는 도면 반영과 기록 저장을 줄인다. 같은 형상과 각도에서 결과가 유지되는지 확인한 뒤 미리보기를 최적화한다.
+
+| 구분 | 인계 시점 상태 |
+|---|---|
+| 기준 제품 | `1.86.2-COLLISION-R19B` · [실행용 ZIP](reference/C3DMOVE_R19B.zip) · [사용 안내](samples/JOG_2022_R19B.txt) |
+| 다음 제품 | `1.86.2-COLLISION-R19C` · 초안 5개 · **아직 빌드 불가** |
+| 재현 확인 | Linux, Python 3.12.14에서 인계용 사본의 L24 원본 검증 완료. R19B ZIP 53개 항목 및 전체 SHA-256 일치. [선별 자동 테스트 74건 통과](reference/R19B_test_results.txt) |
+| 남은 검증 | R19C 코드 작성, 실패 복구 검사, 회귀 시험, AutoCAD 2022 실기 비교. 이번 인계 작업에서 전체 `verify.py`, DLL 재컴파일 및 AutoCAD 실행은 하지 않았다. |
+
+## 0. R19C 진행 상태 (인계 이후)
+
+아래 1~6절은 인계 시점의 기록이다. 그 뒤 진행한 내용은 이 절에 적는다.
+
+| 항목 | 상태 |
+|---|---|
+| 단일 확정 구현 | 완료. [profile_fast_patch.py](profile_fast_patch.py), [src/profile_fast.lsp](src/profile_fast.lsp). 초안의 `fast_io`는 그대로 연결했다. |
+| 배포 후보 | `python -B build_profile_fast.py` → `dist/C3DMOVE_R19C.zip`, 54개 항목. 기존 DXF 23개에 90면 롤러 [19D](samples/C3DEX19D_ROLLER_LIGHT.dxf)를 추가했다. DLL 두 개는 R19B와 같은 파일이다. |
+| 자동 검사 | `python3 -B verify.py` 1,143건 통과(기존 1,046건, R19C 97건). Linux, 모의 도면 기준이다. |
+| 도면 전체 판독 횟수 | 확정 클릭 이후 R19B 28회 → R19C 15회. 모의 도면에서 센 횟수이며 시간이 아니다. |
+| **AutoCAD 2022 실기** | **미실시.** 확정 시간, Undo·Redo, 재개방, 실제 저장 실패 복구를 6절에 따라 확인해야 한다. |
+| 미리보기 속도 | 계산 방식은 R19B와 같다. 단계별 평균을 기록하도록 계측만 추가했다. 실기 값을 본 뒤 최적화 대상을 정한다. |
+
+설계안과 달라지거나 구체화된 점은 다음과 같다. 상세 순서는 [MOTION_PLAN.md](MOTION_PLAN.md#r19c-비원형-캠의-단일-확정)에 있다.
+
+- 열린 Undo 안의 결과 대조는 동기화가 마지막에 읽은 전체 도면 자료를 그대로 쓴다. 추가 판독이 없다.
+- 그룹이 열리기 전에 실패했고 원본이 그대로이면 아무것도 쓰지 않는다. 그룹을 닫으려고 시도한 뒤에는 롤백도 차단 표식도 쓰지 않는다.
+- 차단 표식은 이번 확정이 연 그룹이 아직 열려 있을 때만 도면에 저장한다. 그 밖에는 메모리에만 남긴다.
+- 남은 `PROFILE_COMMIT` 프레임은 다음 `CMOVE`나 `CMATE`에 들어갈 때 기존 복구 절차가 처리한다.
+- `MOTION_PLAN.md`는 배포 ZIP에 포함된다. 이 문서를 고쳤으므로 3절의 R19B ZIP 대조는 이 파일 하나만 다르게 나온다. 원본은 기준 ZIP 안에 있다.
+
+## 1. Claude Code에서 시작하기
+
+인계용 ZIP을 **새 폴더**에 모두 푼다. `CLAUDE.md`와 `build_profile_perf.py`가 함께 있는 `C3DMOVE` 폴더를 프로젝트로 연다. ZIP 안의 `reference/C3DMOVE_R19B.zip`은 실기 비교용이다. 개발은 바깥의 소스 폴더에서 한다.
+
+```powershell
+cd .\C3DMOVE
+claude
+```
+
+**첫 작업 요청 예시**
+
+> CLAUDE.md와 HANDOFF_R19C.md를 읽고 R19C 개발을 이어가 줘. R19B의 기준 패키지와 테스트를 확인한 뒤, 기존 R19C 초안 5개를 검토해 비원형 캠의 단일 확정 처리를 구현해 줘. 기존 조작과 형상 정밀도, 확정 직전 재검사, Undo·복구를 유지해 줘. 정상·실패 경로와 기존 예제 회귀 검사를 실행하고, 검증한 범위와 AutoCAD 2022 실기에서 확인할 항목을 구분해서 알려 줘. 배포 ZIP과 한국어 시험 안내도 만들어 줘.
+
+원래 저장소의 마지막 Git 커밋 `2039960`은 L24다. 인계본은 그 뒤의 미등록 소스·테스트를 포함한 파일 사본이다. `.git`, SDK·캐시, 과거 배포물 모음은 제외했다. `.build/out/`에는 현재 필요한 DLL 2개만 포함했다. 이 폴더는 Git에서 무시되므로 소스만 다시 옮길 때는 3절의 DLL 복원 절차를 쓴다.
+
+## 2. 실기 기록과 병목
+
+사용자의 AutoCAD 2022 `C3DRESULT`에서 중복 롤러 로그 1건을 제외했다. 아래는 각 조건당 **1회** 기록이다. 제품은 세 건 모두 R19B다. R19B 로그에 파일명이 없어 사용자 설명과 `KIND`, `FACETS`로 예제를 대응시켰다. [원본에서 추출한 측정치 CSV](reference/R19B_measurements.csv)에는 입력 세션 식별자와 도면 객체 주소를 담지 않았다.
+
+| 예제 | 형상 | 누적각 | 팔로워 Y (mm) | 평균 시도 (ms) | STEP (ms) | FINISH (ms) | 전체 확정 (ms) |
+|---|---|---:|---:|---:|---:|---:|---:|
+| [19 FLAT](samples/C3DEX19_FLAT.dxf) | 360면 평판 | +449.993° | 12.8675 | 40.7927 | 9,875 | 6,468 | **16,343** |
+| [19B ROLLER](samples/C3DEX19B_ROLLER.dxf) | 360면 롤러 | −269.976° | 15.6826 | 42.2944 | 9,875 | 6,562 | **16,437** |
+| [19C LIGHT](samples/C3DEX19C_LIGHT.dxf) | 90면 평판 | −169.625° | 13.9417 | 39.3007 | 3,157 | 2,125 | **5,282** |
+
+- 모두 `INPUT-MODE=JOG`, `COLLISION=On`, `DRAG_COMMITTED`, `LAST-CHECK=COMMIT / PASS / PROFILE_SUPPORT`, `GAP=0`이었다. 미리보기 엔티티·기록 쓰기는 모두 0회였다. `PATH-CHECKED=nil`이므로 이 결과만으로 전체 이동 경로 검증을 주장할 수 없다.
+- 평판 360면에서 검증 562 ms + 충돌 563 ms + 도면 반영 8,750 ms = STEP 9,875 ms다. FINISH 6,468 ms를 더하면 총 16,343 ms다. **도면 반영과 FINISH가 총시간의 약 93%**다. 세 사례 모두 `PACK`과 `LEDGER-WRITE`가 각각 2회, `ALL-BODIES`가 32회였다. 실제 캠 형상 확인 `COMMIT-PROFILE-MS`는 16~47 ms였다.
+- 비교 기준은 `COMMIT-TOTAL-MS`다. `COMMIT-IO`는 중첩 측정이며 `COMMIT-PROFILE-MS`는 충돌 검사에 포함된다. 더해서 총시간을 만들면 중복된다. `MEAN-FRAME-MS`는 이동 시도당 처리 시간이다. R19A의 12,204 ms는 STEP만 기록했다.
+- **19C_LIGHT는 도면 이름이다.** 90면 모델은 360면 모델과 윤곽이 조금 다르다. 모델을 단순화해 얻은 시간 차이를 소프트웨어 개선으로 해석하지 않는다.
+
+## 3. 빌드와 테스트
+
+프로젝트 루트에서 Python 3.12 기준으로 실행한다. Windows에서 `python` 대신 `py -3.12`, Linux에서는 `python3`를 쓸 수 있다. 아래 선별 테스트와 기준 ZIP 대조는 Python 표준 라이브러리로 실행했다.
+
+### 기준 파일을 덮어쓰지 않는 확인
+
+```powershell
+python -B -c "from verify import verify_release; verify_release(); print('L24 OK')"
+python -B -c "from build_profile_perf import package_files; from zipfile import ZipFile; z=ZipFile('reference/C3DMOVE_R19B.zip'); f=package_files(); assert z.testzip() is None and len(z.namelist())==len(f) and all(z.read(k)==v for k,v in f.items()); print('OK',len(f))"
+python -B -m unittest discover -s headless -p "test_profile_perf*.py" -v
+python -B -m unittest discover -s headless -p "test_perf_io.py" -v
+```
+
+기대값은 `L24 OK`, `OK 53`, 68건과 6건 통과다. ZIP 대조는 인계 시점의 원본 소스와 DLL에 적용한다. 문서·DLL·샘플을 바꾸면 포함 파일이 달라질 수 있다. 기준 ZIP SHA-256은 다음과 같다.
+
+```text
+3286c1c6ac3bbfb3e3562761a7c9d931d07500ce6616c1b75ec67aaa0a7eb791
+```
+
+### 필요할 때만 실행할 명령
+
+- **기준 DLL이 누락된 경우** 기준 ZIP의 `native2022/C3D_JogInput_25.dll`, `native2022/C3D_Collision_13.dll`을 프로젝트의 `.build/out/`에 복사한다. 개발 중 새로 빌드한 DLL이 있으면 별도 사본에서 복원한다.
+- **C# 수정 시** .NET 8 SDK 환경에서 아래 명령을 사용한다. 제품 대상은 .NET Framework 4.8 x64이며 `AutoCAD.NET.Core 24.1.51000`과 `Microsoft.NETFramework.ReferenceAssemblies.net48 1.0.3` 복원이 필요하다. DLL을 그대로 쓰는 R19C 설계에서는 아래의 기존 빌드 플래그를 유지한다.
+
+```powershell
+dotnet build native -c Release -p:CollisionR19B=true
+dotnet build jog -c Release -p:JogR19=true
+dotnet run --project native-tests -c Release -p:CollisionR19B=true
+```
+
+- **기준 패키지 재생성**은 `python -B build_profile_perf.py`다. `dist/C3DMOVE_R19B.zip`을 만들며 프로젝트 **상위 폴더에도** 같은 ZIP과 안내 파일, 예제 DXF 3개를 쓴다. 작업 도면이 있으면 빈 부모 폴더 아래에서 빌드한다. `build.py`는 초기 L27용이다.
+- **형상 파일 자체 검사**는 CadQuery와 ezdxf 환경에서 `python -B samples/make_benchmark.py --verify-only`로 한다. 소스 수정 없이 동봉 예제를 사용할 때는 생성 과정을 생략한다.
+- **R19C 관련 명령**은 다음과 같다. 인계 시점에는 첫 명령이 `ModuleNotFoundError: No module named 'profile_fast_patch'`로 중단되는 것을 재현했다. 5절의 구현을 마친 뒤 나머지를 수행한다.
+
+```powershell
+python -B -c "from build_profile_fast import render_profile_fast; print(list(render_profile_fast()))"
+python -B -m unittest discover -s headless -p "test_profile_fast*.py" -v
+python -B verify.py
+python -B build_profile_fast.py
+```
+
+`verify.py`는 현재 R19B까지의 명시적 목록을 사용한다. R19C 테스트를 추가하고 새 모듈도 직접 실행한다. 전체 검사에는 과거 릴리스별 조건이 있을 수 있으므로 누락된 의존성과 실제 실패를 구분해서 기록한다. R19C 빌드 스크립트는 `dist/` 외에 부모 폴더에도 R19C ZIP과 안내 파일을 쓴다.
+
+## 4. 소스 지도
+
+| 작업 | 먼저 읽을 파일과 함수 |
+|---|---|
+| 제품 전체 | [README](README.md), [기구 원리](MOTION_PLAN.md), [실기 시험 내역](COLLISION_TESTS.md)의 해당 버전 절. R19B 실기 수치는 이 인계 문서에 추가했다. |
+| 조립 | `release/*.lsp`의 L24 원본 → `build.py`의 L27 → 버전별 조립 → `build_profile.py` → `build_profile_fix.py` → `build_profile_perf.py` → `build_profile_fast.py` 초안. 이전 버전부터 순차 실행할 필요가 없다. |
+| 형상·구동 | `src/profile_layout.lsp`, `src/profile.lsp`, `src/profile_demo.lsp`, `samples/C3D_ProfilePrep_L27.lsp`. `native/Prism2022.cs`, `Track2022.cs`, `ProfileBuilder2022.cs`에서 형상 판독·접촉 계산·생성을 담당한다. |
+| 입력과 화면 | `jog/Bridge.cs`, `ArrowFilter.cs`, `FocusRecovery.cs`, `Preview.cs`, `OutlinePreview.cs`, `ProfilePreview.cs`. AutoLISP에서 `c3d-ik-events` → `c3d-jm-events-run` → `c3d-pv-frame`을 따라간다. |
+| R19B 최적화 | `profile_perf_patch.py`와 `src/profile_perf.lsp`에서 PRIME·SAMPLEAT·TRACK과 확정 계측을 연결한다. `perf_io_patch.py`와 `src/perf_io.lsp`에서 블록 정의와 저장 기록을 처리한다. |
+| 도면 반영과 복구 | 조립된 코어의 `c3d-pv-commit`, `c3d-ci-commit`, `c3d-g6-motion-transact`, `c3d-g6b-publish`, `c3d-g6b-rollback`, `c3d-g6u-end`, `c3d-brr-capsule`. 소스 패치도 함께 확인한다. |
+| 테스트 | `headless/lisp.py`는 AutoLISP 일부를 해석하고 호스트를 모의 처리한다. `headless/profile_mock.py`가 수치 비교를 돕는다. C# 검사는 `native-tests/`와 `jog*-tests/`에 있다. |
+
+**작업 요령** · `release/` 파일은 체크섬이 고정돼 있다. R19B의 조립 결과는 기준 ZIP의 `C3D_Core_1_86_2_L27_R19B.lsp`에서 함수명으로 검색한다. 수정은 조립 전 소스와 Python 패치에 적용한다. `replace_one`은 해당 위치가 딱 하나일 때 적용된다. 패치 입력은 LF, 배포 LSP는 UTF-8 BOM과 CRLF다. 로더가 코어 크기·줄 수·제품 표식·함수 목록과 자신의 크기를 검사한다. 생성된 코어를 직접 고치면 로더가 거부할 수 있다.
+
+**기존 동작 범위** · R7은 이분법 정지, R8~R13은 접촉 밀기·연쇄·경사면·분기·합류, R14~R16은 회전·직선 및 레버 연쇄, R17은 편심 캠, R18은 연속 회전과 스프링 복귀다. R19는 비원형 캠, R19A는 생성 전 점검, R19B는 구동 계산 재사용과 확정 시간 계측을 추가했다. 각 기구는 지원하는 축·형상·배치 조건이 있다. R19의 스프링은 접촉 유지 가정이며 힘·관성·감쇠를 해석하지 않는다.
+
+## 5. R19C 작업 순서
+
+### 현재 남아 있는 초안 5개
+
+| 파일 | 실제 상태 |
+|---|---|
+| [build_profile_fast.py](build_profile_fast.py) | R19B 조립 결과를 받아 제품명과 로더 검사를 갱신한다. `_scripts()`가 아직 없는 `profile_fast_patch.wire_profile_fast(text)`를 호출한다. |
+| [fast_io_patch.py](fast_io_patch.py) | `wire_fast_io(text)`가 긴 DXF 행과 블록 정의 비교 함수를 삽입한다. 상위 패치 연결이 남아 있다. |
+| [src/fast_io.lsp](src/fast_io.lsp) | 값·타입·중첩 구조를 비교하는 초안이다. 동일한 참조의 타입 정보를 한 번의 확정 범위에서 최대 8개 재사용하도록 작성됐다. 검증 전이다. |
+| [headless/test_profile_fast.py](headless/test_profile_fast.py) | 단일 반영, +449.993° 회전, 원본 변경, 두 번째 부품 쓰기 실패, Esc, 일련번호 한계와 시간 계측에 대한 기대 동작이다. |
+| [headless/test_profile_fast_package.py](headless/test_profile_fast_package.py) | 새 제품 표식, 로더·DLL 호환, 기존 23개 예제 자동 탐색, 파일 훼손과 패키지 구성 검사 초안이다. |
+
+### 제안된 구현과 검증 기준
+
+아래는 초안 테스트에 맞춘 **설계안**이다. 구현 전에 실제 조립 코어와 실패 경로를 대조한다.
+
+1. **연결부터 복구한다.** `profile_fast_patch.py`에 `wire_profile_fast(text)`를 만들고 `src/profile_fast.lsp`에 `c3d-r19c-commit`을 구현한다. `wire_fast_io`를 연결한다. 로더가 `c3d-r19c-*` 함수를 자동 수집한다. `samples/JOG_2022_R19C.txt`는 기존 R19B 안내를 바탕으로 작성한다. 빈 함수로 로더 검사를 통과시키지 않는다.
+2. **적용 범위를 한정한다.** R19B의 `c3d-r19b-publish`는 `c3d-pv-commit`으로 STEP을 반영하고 `c3d-g6u-end nil`로 FINISH를 처리한다. 비원형 PROFILE에서 캠을 직접 구동하고 실제 자세나 누적 좌표가 달라진 경우에만 단일 반영을 시도한다. 일반 기구와 취소 경로는 유지한다. 무변경 확정은 원본 재확인 후 쓰기 없이 종료한다.
+3. **확정 증거를 유지한다.** 입력과 그래픽 종료, 승인 순번과 실제 표시 자세, 원본 재판독, 메이트·정적 장애물·실제 캠 윤곽 재검사를 거친다. `c3d-ci-commit`의 전후 재스캔과 `c3d-g6u-verify`를 유지한다. 미리보기의 계산값을 확정 근거로 재사용하지 않는다. `TRACK_STALE`이면 같은 요청에서 전체 윤곽 계산으로 복귀한다.
+4. **한 번의 반영으로 묶는다.** 초안은 `PROFILE_COMMIT`을 새 내부 연산으로 가정한다. 닫힌 `START=LAST`에서 시작하고, 승인된 자세와 누적 좌표를 가진 닫힌 `NEXT`에 기존 두 단계와 같은 `SERIAL + 2`를 부여한다. 시작 일련번호가 2,147,483,645 이상이면 쓰기 전에 중단한다. `CHECK → BEGIN → APPLY → VERIFY → PUBLISH`를 유지한다. `c3d-fio-frame-capture`의 현재 규칙은 기존 세 연산 및 +1만 허용하므로 승인된 전용 프레임에만 예외를 둔다. `c3d-g6-motion-frame-backend`의 STEP 쓰기 직전 입력 검사도 적용한다.
+5. **저장과 Undo를 검증한다.** 정상 확정에서는 기록 생성과 쓰기를 각 1회로 줄이는 것이 목표다. 쓰기 직전 원본 대조와 쓰기 후 판독을 모두 유지한다. `c3d-g6b-sync-publish` 뒤 Undo가 열린 동안 실제 자세·좌표·메이트·일련번호를 확인하고 닫은 뒤에도 재확인한다. 성공 시 `CLOSED`, `*sm-g6-ended*`, `*sm-g6-written*` 및 `MOVE-END`를 일치시켜 추가 FINISH를 방지한다.
+6. **부분 실패를 먼저 시험한다.** 두 번째 부품 쓰기나 저장이 실패하면 소유가 확인된 열린 그룹 안에서만 원본을 복구하고 재판독한다. 복구가 입증되면 중복 CANCEL을 막는다. 종료가 불확실하거나 Undo 소유권을 잃으면 그룹 밖에서 롤백·차단 표식을 추가로 쓰지 않고 `RECOVERY_BLOCKED`로 알린다. `UNDOCTL`의 8 비트는 열린 상태만 보여 준다. `*c3d-owned-undo*`는 일시적인 리액터 억제 변수다. 두 값만으로 소유자를 판단할 수 없다. `c3d-brr-capsule`의 기존 STEP 전용 복구 규칙은 별도 검토한다.
+7. **I/O 최적화를 분리해서 측정한다.** `*r19c-io*`와 초기값 nil인 `*r19c-io-cache*`의 동적 범위를 한 번의 PROFILE 확정으로 제한한다. 매번 실제 도면을 읽고 DXF 코드·값의 INT/REAL 구별, XDATA, 중첩 정의, 객체 ID·핸들 변경을 시험한다. 변경 여부, 실패 결과나 소유권 판단을 캐시하지 않는다. 미리보기 최적화는 이 검증 이후 별도로 비교한다.
+8. **결과와 배포를 정리한다.** 제안한 결과 필드는 `COMMIT-PATH=PROFILE_SINGLE_PUBLISH`, `COMMIT-FINISH-MS=0`이다. 전체 시간에는 실제 종료 작업까지 포함한다. `C3DRESULT`에 도면 파일명·KIND·FACETS를 함께 남기면 향후 모델 구분이 쉽다. R19C의 테스트를 `verify.py`에 등록하고 README·운동 원리·검사 문서·한국어 시작 안내를 갱신한다.
+
+## 6. AutoCAD 2022 실기 인수 절차
+
+1. 작업 도면을 저장하고 버전 전환 시 AutoCAD를 재시작한다. 비교할 버전의 실행 ZIP을 별도 폴더에 모두 풀고 `native2022` 구조를 유지한다. `OPEN`으로 원본 예제의 사본을 직접 연다. 블록을 분해하지 않는다.
+2. `APPLOAD`에서 기준판은 `C3D_Load_1_86_2_L27_R19B.lsp`, R19C 생성 후에는 `C3D_Load_1_86_2_L27_R19C.lsp`를 선택한다. 같은 폴더의 코어 자동 로드와 버전별 `JOG=READY / COLLISION=READY`를 확인한다. 입력 DLL 응답은 `C3D_JOG_25 / ACAD2022 / L27-R19`를 유지한다.
+3. WCS 평면도에서 `VS → R`로 실제 스타일을 지정한다. `C3DPROFILETEST` **24/24** 확인 후 새 예제마다 `C3DPROFILEPREP`을 한 번 실행한다. 검사 On, 최소 간격 0 mm, PUSH ON이다. 완성된 예제에는 `C3DPROFILEBUILD`가 필요 없다.
+4. `CMOVE`에서 **하늘색 캠의 오른쪽 가장자리**를 잡는다. 초록색 팔로워를 직접 선택하면 `PROFILE_DRIVE_CAM_ONLY`로 보류되는 것이 정상이다. 좌우 화살표 또는 마우스로 정·역회전, 360° 통과, Shift+휠 드래그 시점 회전, 모서리와 가려짐을 확인한다.
+5. 한 번은 Enter, 다른 시도는 좌클릭으로 확정한다. 즉시 `C3DRESULT`를 기록한다. `PRODUCT`, `DRAG_COMMITTED`, `COMMIT / PASS / PROFILE_SUPPORT`, `GAP≈0`, `STOP-GAP>0`, 입력 정리와 닫힌 Undo를 확인한다. 롤러는 `SPIN-DEG`와 역회전도 확인한다.
+6. 별도 시도에서 Esc 복귀, 무이동 확정, 확정 후 Undo 한 번과 Redo, 저장한 사본 재개방 후 재구동을 시험한다. 캠과 팔로워가 함께 복원되고 메이트·누적각·도면 기록이 일치해야 한다. 실패 시 도면을 덮어쓰지 말고 로그를 보존한다.
+7. 각 모델을 같은 시작 자세·뷰·조작으로 버전마다 3회 이상 반복해 중앙값을 비교한다. 정확한 누적각을 기록한다. 총시간과 미리보기 평균·최댓값, `COMMIT-IO` 호출 횟수, 최종 위치, 취소·복구 결과를 함께 보고한다. 실기 전에는 속도 향상 수치를 확정하지 않는다.
+
+**참조 좌표** · 회전 0° → 70° → 140°에서 Y는 360면 평판 10 → 12 → 14 mm, 360면 롤러 13 → 약 14.779 → 17 mm, 90면 평판 10 → 약 11.993 → 14 mm다. 각도를 정확히 맞추기 어려울 때는 같은 누적각의 계산 결과와 대조한다.
+
+**인계 완료 기준** · R19B 재현과 R19C 시험을 구분해 보고한다. R19C 배포 후보에는 로더·코어·호환 DLL 2개·기존 DXF 23개·한국어 시작 안내가 있어야 한다. 빌드 스크립트에서 ZIP 재검사까지 수행하고 실기에서 확인하지 못한 항목을 명시한다.

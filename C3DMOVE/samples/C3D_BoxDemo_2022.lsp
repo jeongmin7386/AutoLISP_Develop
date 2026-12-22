@@ -1,0 +1,56 @@
+﻿;;; AutoCAD 2022. Register commands only. No dependency on a C3DMOVE version.
+(defun c3d-bd-empty-p (/ bd-e bd-data)
+  ;; A new drawing may already have paper-space viewports.
+  (setq bd-e (entnext))
+  (while (and bd-e (setq bd-data (entget bd-e))
+              (equal (cdr (assoc 0 bd-data)) "VIEWPORT")
+              (equal (cdr (assoc 67 bd-data)) 1))
+    (setq bd-e (entnext bd-e)))
+  (null bd-e))
+
+(defun c3d-bd-box (bd-x / bd-before bd-after bd-data)
+  (setq bd-before (entlast))
+  (command-s "_.BOX" "_non" (list bd-x 0.0 0.0)
+                     "_non" (list (+ bd-x 10.0) 10.0 0.0) 10.0)
+  (if (and (setq bd-after (entlast)) (not (eq bd-before bd-after))
+       (setq bd-data (entget bd-after))
+       (equal (cdr (assoc 0 bd-data)) "3DSOLID")
+       (not (equal (cdr (assoc 67 bd-data)) 1)))
+    (cdr (assoc 5 bd-data))))
+
+(defun c3d-bd-zoom () (command-s "_.ZOOM" "_Extents"))
+
+(defun c:C3DBOXDEMO (/ bd-layer bd-first bd-second)
+  (cond
+    ((or (/= 0 (getvar "DWGTITLED")) (/= 1 (getvar "TILEMODE"))
+         (/= 1 (getvar "WORLDUCS")) (/= 0 (getvar "BLOCKEDITOR"))
+         (not (equal (getvar "REFEDITNAME") ""))
+         (not (member (getvar "CMDACTIVE") '(0 32))))
+      (princ "\n저장하지 않은 새 빈 도면의 모형 탭에서 UCS를 World로 맞추고 실행하세요."))
+    ((not (c3d-bd-empty-p))
+      (princ "\n이미 객체가 있는 도면입니다. 새 빈 도면에서 실행하세요."))
+    ((not (and (setq bd-layer (tblsearch "LAYER" (getvar "CLAYER")))
+               (> (cdr (assoc 62 bd-layer)) 0)
+               (= 0 (logand 5 (cdr (assoc 70 bd-layer))))))
+      (princ "\n켜져 있고 잠기지 않은 도면층에서 실행하세요."))
+    ((/= 1 (logand 11 (getvar "UNDOCTL")))
+      (princ "\n실행 취소가 가능한 새 도면에서 다른 명령을 마친 뒤 실행하세요."))
+    (T
+      (setq bd-first (vl-catch-all-apply 'c3d-bd-box '(0.0)))
+      (if (eq (type bd-first) 'STR)
+        (setq bd-second (vl-catch-all-apply 'c3d-bd-box '(8.0))))
+      (if (and (eq (type bd-second) 'STR) (not (equal bd-first bd-second)))
+        (progn
+          (princ "\n한 변이 10인 상자 두 개를 폭 2만큼 겹쳐 만들었습니다.")
+          (vl-catch-all-apply 'c3d-bd-zoom nil)
+          (if (and (boundp '*c3d-jb-loaded-product*)
+                   (equal *c3d-jb-loaded-product* "1.86.2-COLLISION")
+                   (c3d-ci-2022-p))
+            (c3d-ci22-demo-check (list bd-first bd-second))
+            (princ "\nC3DLOCALCHECK에서 두 상자를 모두 선택한 뒤 Enter를 누르세요.")))
+        (princ (strcat "\n상자 두 개가 만들어졌는지 확인하지 못했습니다."
+          "\n상자가 남았다면 U로 되돌리거나 이 시험 도면을 저장하지 않고 닫으세요.")))))
+  (princ))
+
+(princ "\n새 빈 도면에서 C3DBOXDEMO를 실행하면 겹치는 상자 두 개를 만듭니다.")
+(princ)
