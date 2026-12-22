@@ -69,7 +69,9 @@ if __name__ == "__main__":
                "test_profile_perf", "test_profile_perf_package",
                "test_profile_perf_regression", "test_perf_io",
                "test_profile_fast", "test_profile_fast_recovery", "test_profile_fast_reads",
-               "test_profile_fast_regression", "test_profile_fast_package")]
+               "test_profile_fast_regression", "test_profile_fast_package",
+               "test_profile_quick", "test_profile_quick_ledger", "test_profile_quick_drawing",
+               "test_profile_quick_regression", "test_profile_quick_package")]
     if any(suite.countTestCases() == 0 for suite in suites):
         raise SystemExit("An expected algorithm test module is empty")
     result = unittest.TextTestRunner(verbosity=2).run(unittest.TestSuite(suites))

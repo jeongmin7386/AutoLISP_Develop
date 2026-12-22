@@ -180,7 +180,8 @@ class PerfIOTests(TestCase):
             "vlax-vbinteger": 2, "vlax-vbvariant": 12, "vlax-vblong": 3,
             "vlax-vbstring": 8, "vlax-vbdouble": 5, "vlax-make-safearray": lambda *_: [],
             "vlax-safearray-fill": lambda dest, src: dest.extend(src),
-            "vlax-make-variant": lambda v, _: v, "vlax-ename->vla-object": lambda e: e,
+            "vlax-make-variant": lambda v, *_: v, "vlax-ename->vla-object": lambda e: e,
+            "vlax-variant-type": lambda v: {int: 3, float: 5, str: 8}[type(v)],
             "vla-setxrecorddata": self.write, "vlax-release-object": lambda _: 0,
             "c3d-g6b-staged-sync": lambda *_: ["synced"], "c3d-g6b-close-undo": self.closed,
         })

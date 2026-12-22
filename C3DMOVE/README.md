@@ -2,6 +2,19 @@
 
 새 도면의 기본 설정은 **Off**다. 모형 공간에서 `C3DCOLLISION`을 실행해 검사 방식을 고른 뒤 `CMOVE`로 이동한다.
 
+## AutoCAD 2022용 L27 R19D 구동과 확정 가속
+
+[360면 평판](samples/C3DEX19_FLAT.dxf) · [360면 롤러](samples/C3DEX19B_ROLLER.dxf) · [90면 평판](samples/C3DEX19C_LIGHT.dxf) · [90면 롤러](samples/C3DEX19D_ROLLER_LIGHT.dxf) · [설치 및 비교 절차](samples/JOG_2022_R19D.txt)
+
+1. R19D ZIP을 새 폴더에 풀고 AutoCAD를 재시작한다. `OPEN`으로 `C3DEX19_FLAT.dxf`를 연다.
+2. `APPLOAD`에서 `C3D_Load_1_86_2_L27_R19D.lsp`를 고른다. DLL은 이전과 같은 입력 25, 충돌 13이다.
+3. `VS` → `R`, `C3DPROFILETEST`, `C3DPROFILEPREP` 순으로 진행한다. `CMOVE`에서 하늘색 캠을 회전한다.
+4. Enter로 확정하고 `C3DRESULT`에서 `MEAN-FRAME-MS`와 `COMMIT-TOTAL-MS`를 확인한다. 이전 버전과 같은 도면, 같은 누적각으로 비교한다.
+
+R19C의 AutoCAD 2022 실기 기록에서 확정은 5.8초와 8.3초, 이동 중 평균은 38.9 ms와 39.7 ms였다. R19D는 도면 재확인을 그대로 두고 그 안의 중복 계산을 줄였다. 모의 도면에서 센 LISP 연산 수는 이동 1회당 약 60%, 확정은 약 68% 이상 줄었다. **R19D의 AutoCAD 2022 처리 시간은 아직 측정하지 않았다.** [바뀐 계산과 유지한 검사](MOTION_PLAN.md#r19d-구동과-확정의-계산량)와 [실기 확인 항목](COLLISION_TESTS.md#r19d-구동과-확정-가속)을 참조한다.
+
+배포본은 `.build/out/`에 DLL 두 개가 있는 상태에서 `python3 -B build_profile_quick.py`로 조립한다. 제품 이름 R19D와 예제 파일 `C3DEX19D`는 관계가 없다.
+
 ## AutoCAD 2022용 L27 R19C 비원형 캠 단일 확정
 
 [360면 평판](samples/C3DEX19_FLAT.dxf) · [360면 롤러](samples/C3DEX19B_ROLLER.dxf) · [90면 평판](samples/C3DEX19C_LIGHT.dxf) · [90면 롤러](samples/C3DEX19D_ROLLER_LIGHT.dxf) · [설치 및 비교 절차](samples/JOG_2022_R19C.txt)
@@ -11,7 +24,7 @@
 3. `VS` → `R`, `C3DPROFILETEST`, `C3DPROFILEPREP` 순으로 진행한다. `CMOVE`에서 하늘색 캠을 회전한다.
 4. Enter로 확정하고 `C3DRESULT`에서 `COMMIT-PATH`와 `COMMIT-TOTAL-MS`를 확인한다. R19B와 같은 도면, 같은 누적각으로 비교한다.
 
-비원형 캠의 확정에서 STEP과 FINISH 두 번의 도면 반영을 한 번으로 합쳤다. 모의 도면에서 확정 클릭 후 도면 전체 판독은 28회에서 15회로 줄었다. **AutoCAD 2022에서의 확정 시간은 아직 측정하지 않았다.** [처리 순서와 실패 처리](MOTION_PLAN.md#r19c-비원형-캠의-단일-확정)와 [실기 확인 항목](COLLISION_TESTS.md#r19c-단일-확정)을 참조한다.
+비원형 캠의 확정에서 STEP과 FINISH 두 번의 도면 반영을 한 번으로 합쳤다. 모의 도면에서 확정 클릭 후 도면 전체 판독은 28회에서 15회로 줄었다. 사용자 실기에서 360면 평판의 확정은 5,813 ms와 8,328 ms였다. R19B는 16,343 ms였고 누적각은 서로 다르다. [처리 순서와 실패 처리](MOTION_PLAN.md#r19c-비원형-캠의-단일-확정)와 [실기 확인 항목](COLLISION_TESTS.md#r19c-단일-확정)을 참조한다.
 
 배포본은 `.build/out/`에 DLL 두 개가 있는 상태에서 `python3 -B build_profile_fast.py`로 조립한다. 90면 롤러 예제는 `python3 -B samples/make_r19c_models.py --verify-only`로 검사한다.
 

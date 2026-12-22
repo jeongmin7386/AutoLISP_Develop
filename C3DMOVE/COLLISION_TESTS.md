@@ -460,7 +460,7 @@ AutoCAD 2022의 Drawing2.dwg에서 R19 `C3DPROFILEBUILD` → Custom → Flat →
 
 ## R19C 단일 확정
 
-R19B 사용자 실기 기록(조건당 1회)은 360면 평판 16,343 ms, 360면 롤러 16,437 ms, 90면 평판 5,282 ms다. 이 값이 비교 기준이다. R19C의 실기 값은 아직 없다.
+R19B 사용자 실기 기록(조건당 1회)은 360면 평판 16,343 ms, 360면 롤러 16,437 ms, 90면 평판 5,282 ms다. 이 값이 비교 기준이다. R19C 실기 값은 360면 평판에서 5,813 ms와 8,328 ms다([기록](reference/R19C_measurements.csv)).
 
 AutoCAD 2022에서 확인할 항목이다. 절차와 `C3DRESULT` 필드 설명은 [시험 안내](samples/JOG_2022_R19C.txt)에 있다.
 
@@ -480,3 +480,33 @@ AutoCAD 2022에서 확인할 항목이다. 절차와 `C3DRESULT` 필드 설명�
 | `test_profile_fast_reads.py` | 확정 클릭 뒤 도면 전체 판독 횟수. R19B 28회, R19C 15회 |
 | `test_profile_fast_regression.py` | R19C 코어에서 기존 18·19 계열 예제, 원형 캠, STEP·FINISH·CANCEL 경로 |
 | `test_profile_fast_package.py` | 로더와 DLL 호환, 예제 24개 탐색, 파일 훼손 거부, ZIP 구성 |
+
+## R19D 구동과 확정 가속
+
+사용자가 보내온 R19C 실기 기록이다. 도면은 `C3DEX19_FLAT.dxf`, 입력은 화살표다. 조건당 1회이므로 중앙값이 아니다. 전체 항목은 [CSV](reference/R19C_measurements.csv)에 있다.
+
+| 누적각 | 이동 시도 | 평균 시도 (ms) | 목표 자세 (ms) | 화면 표시 (ms) | 확정 전체 (ms) | 도면 반영 구간 (ms) |
+|---:|---:|---:|---:|---:|---:|---:|
+| −99.599° | 182 | 39.7 | 16.1 | 22.6 | 8,328 | 7,625 |
+| −0.770° | 84 | 38.9 | 15.8 | 22.9 | 5,813 | 5,110 |
+
+두 건 모두 `DRAG_COMMITTED`, `COMMIT / PASS / PROFILE_SUPPORT`, `PROFILE_SINGLE_PUBLISH`, `GAP=0`이었고 미리보기 쓰기는 0회였다. 팔로워 높이 11.5371과 9.99992는 캠 윤곽을 따로 계산한 값과 일치한다. `HOLDS=1`은 키를 놓는 순간의 정상적인 보류(`JOG_INPUT_CHANGED`)다. 함께 온 `CANCELLED / USER_CANCELLED` 기록은 부품 선택 단계에서 취소한 결과이며 오류가 아니다.
+
+AutoCAD 2022에서 R19D로 확인할 항목이다.
+
+- 19, 19B, 19C, 19D를 버전마다 같은 누적각으로 3회 이상 확정하고 `MEAN-FRAME-MS`, `COMMIT-TOTAL-MS`의 중앙값을 비교한다. R19C 값이 직접 비교 기준이다.
+- `COMMIT-IO`에 추가된 `LEDGER-READ`, `COMPARE`, `DECODE`, `GUARD`를 함께 기록한다. 남은 시간이 도면 판독인지 대조인지 이 값으로 구분한다.
+- R19C 실기에서 확인하지 않은 `U`·`REDO`, 저장 후 재개방, Esc, 무이동 확정, 롤러 모델, 연속 구동을 확인한다.
+- 자세·메이트 계산은 모든 기구가 함께 쓴다. 원형 캠과 레버 예제 하나 이상을 구동하고 확정한다.
+
+자동 검사는 `headless/test_profile_quick*.py` 다섯 모듈이다. 모두 `verify.py`에 등록돼 있다.
+
+| 모듈 | 확인하는 내용 |
+|---|---|
+| `test_profile_quick.py` | 바꾼 계산 함수의 결과가 R19C와 비트 단위로 같은지. 허용 오차 경계, 정수·실수, 잘못된 자료, 저장 형식의 훼손 토큰, 크기와 깊이 한계, 검산 재사용 조건 |
+| `test_profile_quick_ledger.py` | 저장 기록과 블록 자료의 판독. 거부 사유, 포인터 재확인, 형식 변경 감지, 확정 밖에서의 재사용 금지 |
+| `test_profile_quick_drawing.py` | 같은 모의 도면을 R19C와 R19D로 끝까지 실행. 저장 결과, 화면 자세, 판독 순서가 같은지. 확정 도중 외부 변경 6종을 같은 사유로 거부하는지 |
+| `test_profile_quick_regression.py` | R19C의 확정, 실패 복구, 원형 캠, 취소 사례를 R19D에서 다시 실행 |
+| `test_profile_quick_package.py` | 로더와 DLL 호환, 예제 24개 탐색, 파일 훼손 거부, ZIP 구성 |
+
+`python3 -B headless/check_mechanisms.py`는 밀기, 연쇄, 쐐기, 중계, 분기, 병합, 회전, 레버, 원형 캠, 스프링의 기존 검사 58개 모듈 506건을 R19D 코어에서 다시 실행한다. 자기 버전의 제품 이름이나 DLL 이름을 검사하는 준비 명령 모듈은 이후 버전에서 통과할 수 없어 제외했다. 같은 모듈은 R19C 코어에서도 똑같이 실패한다. `python3 -B headless/measure_quick.py preview`와 `commit`은 두 버전의 LISP 연산 수를 센다.

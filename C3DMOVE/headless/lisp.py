@@ -167,11 +167,12 @@ def divide(a, *more):
     return reduce(operator.truediv, more, float(a))
 
 
+LIST_TYPE = Sym("list")
+TYPES = {list: LIST_TYPE, Pair: LIST_TYPE, int: Sym("int"), float: Sym("real"), Sym: Sym("sym"), str: Sym("str")}
+
+
 def ltype(x):
-    if not truth(x):
-        return None
-    return {list: Sym("list"), Pair: Sym("list"), int: Sym("int"),
-            float: Sym("real"), Sym: Sym("sym"), str: Sym("str")}[type(x)]
+    return TYPES[type(x)] if truth(x) else None
 
 
 def same_object(a, b):
@@ -211,10 +212,15 @@ BUILTINS = {
     "append": lambda *xs: [v for items in xs for v in seq(items)] or None,
     "length": lambda xs: len(seq(xs)), "vl-list-length": lambda xs: None if isinstance(xs, Pair) else len(seq(xs)),
     "nth": nth, "reverse": lambda xs: seq(xs)[::-1] or None, "member": member, "subst": subst,
+    "vl-remove": lambda item, xs: [x for x in seq(xs) if not equal(x, item)] or None,
     "assoc": lambda key, xs: next((row for row in seq(xs) if equal(car(row), key)), None),
     "last": lambda xs: seq(xs)[-1] if seq(xs) else None,
     "strcat": lambda *xs: "".join(xs), "itoa": str, "strlen": len,
 }
+
+
+SPECIAL_FORMS = frozenset(map(Sym, (
+    "quote", "function", "if", "cond", "and", "or", "progn", "setq", "defun", "while", "repeat", "foreach")))
 
 
 class Runtime:
@@ -278,6 +284,8 @@ class Runtime:
         if not isinstance(form, list) or not form:
             return form if form != [] else None
         op, *args = form
+        if not isinstance(op, Sym) or op not in SPECIAL_FORMS:
+            return self._apply(op, [self._eval(a) for a in args])
         if op in ("quote", "function"):
             return quote(args[0])
         if op == "if":
@@ -301,6 +309,10 @@ class Runtime:
             for name, expr in zip(args[::2], args[1::2]):
                 value = self._set(name, self._eval(expr))
             return value
+        if op == "defun":
+            # A nested handler such as *error* is a value of its (often local) name.
+            self._set(args[0], ["lambda", *args[1:]])
+            return args[0]
         if op == "while":
             value = None
             while truth(self._eval(args[0])):
@@ -324,7 +336,7 @@ class Runtime:
                 return value
             finally:
                 self.frames.pop()
-        return self._apply(op, [self._eval(a) for a in args])
+        raise Unsupported(f"Unhandled special form: {op}")
 
     def _apply(self, name, args):
         if callable(name):

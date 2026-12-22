@@ -19,8 +19,8 @@
 | 배포 후보 | `python -B build_profile_fast.py` → `dist/C3DMOVE_R19C.zip`, 54개 항목. 기존 DXF 23개에 90면 롤러 [19D](samples/C3DEX19D_ROLLER_LIGHT.dxf)를 추가했다. DLL 두 개는 R19B와 같은 파일이다. |
 | 자동 검사 | `python3 -B verify.py` 1,143건 통과(기존 1,046건, R19C 97건). Linux, 모의 도면 기준이다. |
 | 도면 전체 판독 횟수 | 확정 클릭 이후 R19B 28회 → R19C 15회. 모의 도면에서 센 횟수이며 시간이 아니다. |
-| **AutoCAD 2022 실기** | **미실시.** 확정 시간, Undo·Redo, 재개방, 실제 저장 실패 복구를 6절에 따라 확인해야 한다. |
-| 미리보기 속도 | 계산 방식은 R19B와 같다. 단계별 평균을 기록하도록 계측만 추가했다. 실기 값을 본 뒤 최적화 대상을 정한다. |
+| AutoCAD 2022 실기 | 사용자 기록 2건([CSV](reference/R19C_measurements.csv)). 360면 평판에서 정상 확정 5,813 ms와 8,328 ms, 평균 시도 38.9 ms와 39.7 ms. Undo·Redo, 재개방, Esc, 롤러, 저장 실패 복구는 **미확인**이다. |
+| 미리보기 속도 | 계산 방식은 R19B와 같다. 단계별 실기 값으로 최적화 대상을 정해 R19D에서 처리했다. |
 
 설계안과 달라지거나 구체화된 점은 다음과 같다. 상세 순서는 [MOTION_PLAN.md](MOTION_PLAN.md#r19c-비원형-캠의-단일-확정)에 있다.
 
@@ -29,6 +29,23 @@
 - 차단 표식은 이번 확정이 연 그룹이 아직 열려 있을 때만 도면에 저장한다. 그 밖에는 메모리에만 남긴다.
 - 남은 `PROFILE_COMMIT` 프레임은 다음 `CMOVE`나 `CMATE`에 들어갈 때 기존 복구 절차가 처리한다.
 - `MOTION_PLAN.md`는 배포 ZIP에 포함된다. 이 문서를 고쳤으므로 3절의 R19B ZIP 대조는 이 파일 하나만 다르게 나온다. 원본은 기준 ZIP 안에 있다.
+
+### R19D 진행 상태
+
+R19C 실기 값에서 확정의 88~92%가 도면 반영 구간이었다. 이 구간과 미리보기의 LISP 연산 수를 줄인 것이 R19D다.
+
+| 항목 | 상태 |
+|---|---|
+| 구현 | 완료. [quick_patch.py](quick_patch.py)가 R19C 코어의 함수를 제자리에서 바꾼다. 원본은 [quick_math.lsp](src/quick_math.lsp)(계산), [quick_ledger.lsp](src/quick_ledger.lsp)(저장 기록과 솔리드 행), [quick_proofs.lsp](src/quick_proofs.lsp)(형식 검사 통과 기록)다. |
+| 배포 후보 | `python -B build_profile_quick.py` → `dist/C3DMOVE_R19D.zip`, 54개 항목. DLL과 DXF는 R19C와 같은 파일이다. |
+| 자동 검사 | `verify.py`의 전체 1,270건 통과(기존 1,143건, R19D 127건). 모듈별로 나눠 병렬로 실행했다. 다른 기구의 기존 검사 58개 모듈 506건도 R19D 코어에서 통과했다(`python3 -B headless/check_mechanisms.py`). Linux, 모의 도면 기준이다. |
+| 연산 수(모의 도면) | 이동 1회 183,443 → 74,597. 확정 2,668,619 + 2,463 × SAT 행 → 864,085 + 384 × SAT 행. `python3 -B headless/measure_quick.py preview`와 `commit`으로 다시 셀 수 있다. 시간이 아니다. |
+| **AutoCAD 2022 실기** | **미실시.** [시험 안내](samples/JOG_2022_R19D.txt) 4장과 5장에 따라 확인해야 한다. |
+
+- 확정 중 도면을 읽는 시점과 순서는 R19C와 같다. 모의 도면에서 판독 순서 전체를 비교하는 검사를 두었다. 차이는 저장 기록을 찾을 때 `DICTSEARCH` 대신 사전 객체를 읽는 것 하나다. 이름을 찾지 못하면 기존 방식으로 돌아간다.
+- `*r19d-proofs*`에는 메모리 자료의 형식 검사 통과 기록만 둔다. 같은 객체(`eq`)이고 허용 오차가 같을 때만 쓴다. 실패, 도면 상태, 자세, 소유권은 넣지 않는다. 이 원칙을 바꾸지 않는다.
+- `headless/cells.py`는 `CDR`과 `CONS`가 같은 객체를 돌려주는 AutoLISP 동작을 흉내 낸다. `eq`에 의존하는 코드는 이 환경에서 검사한다.
+- 다음 작업은 R19D 실기 값의 `LEDGER-READ`, `COMPARE`, `DECODE`, `GUARD`를 보고 정한다. 저장 기록을 더 작게 만드는 방법은 기존 도면의 형식을 바꾸므로 사용자와 먼저 정한다. 화면 표시(`MEAN-SHOW-MS`, 약 10 ms)는 DLL 작업이라 LISP로 줄일 수 없다.
 
 ## 1. Claude Code에서 시작하기
 
