@@ -2,6 +2,19 @@
 
 새 도면의 기본 설정은 **Off**다. 모형 공간에서 `C3DCOLLISION`을 실행해 검사 방식을 고른 뒤 `CMOVE`로 이동한다.
 
+## AutoCAD 2022용 L27 R19E 확정 가속
+
+[360면 평판](samples/C3DEX19_FLAT.dxf) · [360면 롤러](samples/C3DEX19B_ROLLER.dxf) · [90면 평판](samples/C3DEX19C_LIGHT.dxf) · [90면 롤러](samples/C3DEX19D_ROLLER_LIGHT.dxf) · [설치 및 비교 절차](samples/JOG_2022_R19E.txt)
+
+1. R19E ZIP을 새 폴더에 풀고 AutoCAD를 재시작한다. `OPEN`으로 `C3DEX19_FLAT.dxf`를 연다.
+2. `APPLOAD`에서 `C3D_Load_1_86_2_L27_R19E.lsp`를 고른다. DLL은 이전과 같은 입력 25, 충돌 13이다.
+3. `VS` → `R`, `C3DPROFILETEST`, `C3DPROFILEPREP` 순으로 진행한다. `CMOVE`에서 하늘색 캠을 회전한다.
+4. Enter로 확정하고 `C3DRESULT`에서 `COMMIT-TOTAL-MS`를 확인한다. 이전 버전과 같은 도면, 같은 누적각으로 비교한다.
+
+R19D의 AutoCAD 2022 실기에서 확정은 4.9초였고, 그 가운데 도면 전체 재확인 17회가 가장 컸다. R19E는 직전 재확인 뒤에 도면 쓰기, 명령, DLL 호출이 전혀 없던 7회를 생략하고, 방금 저장한 기록을 다시 부호화하던 계산을 없앴다. 구동 계산은 R19D와 같다. **R19E의 AutoCAD 2022 시간은 아직 재지 않았다.** [생략 조건](MOTION_PLAN.md#r19e-확정의-재확인-생략)과 [실기 확인 항목](COLLISION_TESTS.md#r19e-확정-가속)을 참조한다.
+
+배포본은 `.build/out/`에 DLL 두 개가 있는 상태에서 `python3 -B build_profile_steady.py`로 조립한다.
+
 ## AutoCAD 2022용 L27 R19D 구동과 확정 가속
 
 [360면 평판](samples/C3DEX19_FLAT.dxf) · [360면 롤러](samples/C3DEX19B_ROLLER.dxf) · [90면 평판](samples/C3DEX19C_LIGHT.dxf) · [90면 롤러](samples/C3DEX19D_ROLLER_LIGHT.dxf) · [설치 및 비교 절차](samples/JOG_2022_R19D.txt)
