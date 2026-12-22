@@ -546,3 +546,24 @@ AutoCAD 2022에서 확인할 항목이다.
 | `test_profile_steady_package.py` | 로더와 DLL 호환, 예제 24개 탐색, 파일 훼손 거부, ZIP 구성 |
 
 외부 변경 검사는 변경 시점 7개와 변경 종류 8개의 조합 56건 가운데 12건을 `verify.py`에서 실행한다. 전체 조합은 `RUN_ALL=1 python3 -B headless/test_profile_steady_drawing.py`로 실행한다.
+
+## 확정 비용 측정 C3DTIMING
+
+[samples/C3D_Timing_L27.lsp](samples/C3D_Timing_L27.lsp)는 확정 때 반복되는 작업을 하나씩 AutoCAD 2022에서 재는 명령이다. 모의 도면은 내장 함수의 실제 비용을 재지 못하므로, 다음 최적화 전에 이 값으로 방법을 고른다. 배포 ZIP에는 들어 있지 않다. **AutoCAD 2022 실기 기록은 아직 없다.**
+
+1. R19F 로더를 불러오고 `C3DEX19_FLAT.dxf`를 연다. `C3DPROFILEPREP`까지 실행한다.
+2. `APPLOAD`로 `C3D_Timing_L27.lsp`를 불러오고 `C3DTIMING`을 실행한다.
+3. `F2` 창에서 `[C3DTIMING 1]`부터 `[C3DTIMING END]`까지 복사한다.
+
+도면, 시스템 변수, 파일, Undo를 바꾸지 않는다. 입력 DLL은 블록 종류 조회만 부른다. 코어의 전역 변수도 실행 전과 같다. 항목마다 한 묶음이 250 ms를 넘을 때까지 반복 횟수를 두 배로 늘리고, 전체를 순서를 뒤집어 두 번 잰다. 시작 후 120초가 지나면 남은 항목은 `TIME-LIMIT`로 표시한다. 1차와 2차가 크게 다르면 그 항목은 판단에 쓰지 않는다.
+
+| 항목 | 정할 것 |
+|---|---|
+| `CURRENT`와 그 아래 `└` 항목 | 저장 기록 비교 1회의 시간이 어디에 쓰이는지. `EQUAL`은 줄일 수 있는 하한이다. |
+| `CANDIDATE`, `EVERY-LOGAND` | 그룹 코드 형식을 `logand`로 증명하면 빨라지는지. `CHECK`의 `logand가 실수를 거부`가 `YES`일 때만 쓸 수 있다. |
+| `STRING-1000`, `STRING-ALL` | R19E 지연의 원인 확인. 코드 수보다 시간이 훨씬 크게 늘면 긴 목록에 맞지 않는 함수다. |
+| `ENCODE`, `PROOF`, `SESSION` | `PACK`에서 다시 쓸 수 있는 계산의 크기 |
+| `VARIANTS`, `ARRAYS` | `LEDGER-WRITE`에서 LISP가 차지하는 시간. 실제 저장(`vla-SetXRecordData`)은 쓰기라서 재지 않는다. |
+| `BODIES`, `BODY-EQUAL` | 전체 재확인에서 솔리드가 차지하는 시간 |
+
+`test_timing.py`는 모의 도면에서 모든 항목의 실행, 쓰기 호출 0회, 전역 변수와 도면의 불변, 측정 뒤 확정 결과의 동일, Esc와 오류 처리, 반복 횟수 계산을 확인한다.

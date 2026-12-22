@@ -10,7 +10,7 @@ AutoCAD 2022 x64에서 동작하는 기구 운동·간섭 검사 시험판이다
 - R19D는 AutoCAD 2022에서 [정상 확정 1건](reference/R19D_measurements.csv)을 확인했다. 확정 4,860 ms, 평균 시도 27.5 ms다. 재개방, Esc, 롤러, 다른 기구는 어느 판에서도 미확인이다.
 - 비교 기준은 `1.86.2-COLLISION-R19B`다. [기준 ZIP](reference/C3DMOVE_R19B.zip)과 [실기 측정 3건](reference/R19B_measurements.csv)을 보존한다. R19C 실기는 [정상 확정 2건](reference/R19C_measurements.csv)뿐이다.
 - 남은 최적화 후보와 먼저 정할 점은 HANDOFF 0절의 `R19E와 R19F 진행 상태`에 있다.
-- **내장 함수의 비용은 모의 도면에서 알 수 없다.** 긴 목록에 쓰는 새 내장 함수나 호출 방식은 AutoCAD 2022에서 먼저 재고 넣는다. R19E가 이 순서를 지키지 않아 느려졌다.
+- **내장 함수의 비용은 모의 도면에서 알 수 없다.** 긴 목록에 쓰는 새 내장 함수나 호출 방식은 AutoCAD 2022에서 먼저 재고 넣는다. R19E가 이 순서를 지키지 않아 느려졌다. 측정은 읽기 전용 명령 `C3DTIMING`([samples/C3D_Timing_L27.lsp](samples/C3D_Timing_L27.lsp))에 항목을 더해 한다. 결과 읽는 법은 [COLLISION_TESTS.md](COLLISION_TESTS.md#확정-비용-측정-c3dtiming)에 있다.
 - 예제 파일 이름의 19C(90면 평판), 19D(90면 롤러)는 빌드 버전과 관계가 없다. 빌드 버전은 `C3DRESULT`의 `PRODUCT`로 확인한다.
 - 원래 Git의 마지막 커밋 `2039960`은 L24다. 이후 변경에는 Git 미등록 파일이 많다. 인계 ZIP은 작업 폴더 사본이며 Git 이력은 포함하지 않는다. 초기화·정리로 작업 파일을 잃지 않도록 한다.
 
