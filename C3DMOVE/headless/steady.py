@@ -1,4 +1,4 @@
-"""Select the R19E core for the cases written against the R19C core."""
+"""Select the R19F core for the cases written against the R19C core."""
 from functools import lru_cache
 from types import SimpleNamespace
 from unittest.mock import patch

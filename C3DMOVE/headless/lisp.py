@@ -172,8 +172,6 @@ TYPES = {list: LIST_TYPE, Pair: LIST_TYPE, int: Sym("int"), float: Sym("real"), 
 
 
 def ltype(x):
-    if isinstance(x, Exception):
-        return Sym("vl-catch-all-apply-error")
     return TYPES[type(x)] if truth(x) else None
 
 
@@ -194,13 +192,6 @@ def subst(new, old, items):
 
 def chain(fn):
     return lambda *xs: boolean(all(fn(a, b) for a, b in zip(xs, xs[1:])))
-
-
-def codes_text(codes):
-    """Characters of integer codes; a real number is a bad argument, never rounded."""
-    if any(type(c) is not int or not 0 < c < 256 for c in seq(codes)):
-        raise ValueError("bad argument type: vl-list->string")
-    return "".join(map(chr, seq(codes)))
 
 
 BUILTINS = {
@@ -224,7 +215,7 @@ BUILTINS = {
     "vl-remove": lambda item, xs: [x for x in seq(xs) if not equal(x, item)] or None,
     "assoc": lambda key, xs: next((row for row in seq(xs) if equal(car(row), key)), None),
     "last": lambda xs: seq(xs)[-1] if seq(xs) else None,
-    "strcat": lambda *xs: "".join(xs), "itoa": str, "strlen": len, "vl-list->string": codes_text,
+    "strcat": lambda *xs: "".join(xs), "itoa": str, "strlen": len,
 }
 
 

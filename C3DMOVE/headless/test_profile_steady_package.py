@@ -1,4 +1,4 @@
-"""Test R19E with the real sibling loader and the unchanged native modules."""
+"""Test R19F with the real sibling loader and the unchanged native modules."""
 from codecs import BOM_UTF8
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -41,9 +41,9 @@ class ProfileSteadyPackageTests(TestCase):
         return self.vm.call("c3d-get", Sym(key), self.vm.globals["*c3d-jm-loader-status*"])
 
     def test_new_product_preserves_original_native_protocols(self):
-        self.assertEqual(set(self.files), {"C3D_Core_1_86_2_L27_R19E.lsp", "C3D_Load_1_86_2_L27_R19E.lsp"})
-        self.assertEqual(self.lines[1], ";;; C3D-PACKAGE 1.86.2-COLLISION-R19E LOADER=27 INPUT-ABI=25")
-        self.assertEqual(self.lines[-1], ";;; C3D-PACKAGE-END 1.86.2-COLLISION-R19E LOADER=27")
+        self.assertEqual(set(self.files), {"C3D_Core_1_86_2_L27_R19F.lsp", "C3D_Load_1_86_2_L27_R19F.lsp"})
+        self.assertEqual(self.lines[1], ";;; C3D-PACKAGE 1.86.2-COLLISION-R19F LOADER=27 INPUT-ABI=25")
+        self.assertEqual(self.lines[-1], ";;; C3D-PACKAGE-END 1.86.2-COLLISION-R19F LOADER=27")
         self.assertEqual(self.core.globals["*c3d-jb-loaded-product*"], steady.PRODUCT)
         self.assertEqual(steady.JOG_INFO, ("C3D_JOG_25", "ACAD2022", "L27-R19"))
         self.assertEqual(steady._symbols(self.files[steady.CORE]), previous.JOG_FUNCTIONS | previous.COLLISION_FUNCTIONS)
@@ -89,7 +89,7 @@ class ProfileSteadyPackageTests(TestCase):
         f.pick.assert_not_called()
         writes.assert_not_called()
         self.assertEqual(f.requested, [f.jog, f.collision])
-        self.assertIn("[C3D L27-R19E] JOG=READY / COLLISION=READY", "".join(f.output))
+        self.assertIn("[C3D L27-R19F] JOG=READY / COLLISION=READY", "".join(f.output))
         self.assertIn("19·19B·19C·19D 준비 C3DPROFILEPREP", "".join(f.output))
         for symbol in f.ci:
             with self.subTest(missing=symbol):
@@ -117,7 +117,7 @@ class ProfileSteadyPackageTests(TestCase):
         f.info.assert_called_once_with()
         self.assertFalse(f.requested)
         self.assertEqual(self.field("collision-dll"), "READY")
-        self.assertEqual(self.vm.globals["*c3d-l27-r19e-file*"], f.core)
+        self.assertEqual(self.vm.globals["*c3d-l27-r19f-file*"], f.core)
         self.assertEqual(self.vm.globals["*c3d-l27-r19d-file*"], "D:/previous/" + previous.CORE)
 
     def test_missing_native_sampleat_keeps_collision_unavailable(self):
@@ -134,7 +134,7 @@ class ProfileSteadyPackageTests(TestCase):
         self.assertFalse(self.fixture.requested)
 
     def test_lisp_revision_is_not_the_native_input_tag(self):
-        self.fixture.info.return_value = ["C3D_JOG_25", "ACAD2022", "L27-R19E"]
+        self.fixture.info.return_value = ["C3D_JOG_25", "ACAD2022", "L27-R19F"]
         self.assertEqual(self.vm.call("c3d-jm-load"), TRUE)
         self.assertIn("JOG_PROTOCOL_MISMATCH", self.field("jog-error"))
 
@@ -142,7 +142,7 @@ class ProfileSteadyPackageTests(TestCase):
         f = self.fixture
         self.assertIsNone(self.vm.call("c3d-jm-product-file-p", f.root + "/" + previous.CORE))
         f.lines = list(self.lines)
-        f.lines[1] = f.lines[1].replace("R19E", "R19D")
+        f.lines[1] = f.lines[1].replace("R19F", "R19D")
         self.assertIsNone(self.vm.call("c3d-jm-load"))
         self.assertIn("PACKAGE_HEADER_MISMATCH", "".join(f.output))
         self.assertFalse(f.requested)
@@ -188,13 +188,13 @@ class ProfileSteadyPackageTests(TestCase):
         for name in unchanged:
             self.assertEqual(parts[name], original[name], name)
         build = parts["Source/BUILD.txt"]
-        self.assertEqual(build, original["Source/BUILD.txt"].replace(b"4.8 / R19D", b"4.8 / R19E"))
+        self.assertEqual(build, original["Source/BUILD.txt"].replace(b"4.8 / R19D", b"4.8 / R19F"))
         self.assertIn(b"-p:JogR19=true", build)
         self.assertIn(b"-p:CollisionR19B=true", build)
         self.assertIn(b"C3D_JOG_25 / ACAD2022 / L27-R19", build)
         for name, data in self.files.items():
             self.assertEqual(parts[name], data)
-        guide = (steady.ROOT / "samples/JOG_2022_R19E.txt").read_text(encoding="utf-8-sig")
+        guide = (steady.ROOT / "samples/JOG_2022_R19F.txt").read_text(encoding="utf-8-sig")
         self.assertEqual(parts["START_HERE.txt"].decode("utf-8-sig").replace("\r\n", "\n"), guide)
         with TemporaryDirectory() as directory:
             workspace = Path(directory)
@@ -206,13 +206,13 @@ class ProfileSteadyPackageTests(TestCase):
                     patch.object(archives, "DIST", root / "dist"), \
                     patch.object(steady, "package_files", return_value=parts), patch("builtins.print"):
                 archive = steady.package()
-            self.assertEqual(archive, root / "dist/C3DMOVE_R19E.zip")
+            self.assertEqual(archive, root / "dist/C3DMOVE_R19F.zip")
             with ZipFile(archive) as bundle:
                 self.assertIsNone(bundle.testzip())
                 self.assertEqual(bundle.namelist(), list(parts))
                 for name, data in parts.items():
                     self.assertEqual(bundle.read(name), data, name)
-            self.assertEqual((workspace / "C3DMOVE_R19E.zip").read_bytes(), archive.read_bytes())
-            self.assertEqual((workspace / "C3DMOVE_R19E_START.txt").read_bytes(), parts["START_HERE.txt"])
+            self.assertEqual((workspace / "C3DMOVE_R19F.zip").read_bytes(), archive.read_bytes())
+            self.assertEqual((workspace / "C3DMOVE_R19F_START.txt").read_bytes(), parts["START_HERE.txt"])
             self.assertEqual(list(workspace.glob("*.dxf")), [prior])
             self.assertEqual(prior.read_bytes(), b"existing user model")

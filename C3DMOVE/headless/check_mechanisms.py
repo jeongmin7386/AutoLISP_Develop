@@ -3,7 +3,7 @@
     python -B headless/check_mechanisms.py [test module ...]
 
 Each mechanism is tested in verify.py on the release that introduced it. Pose
-and mate arithmetic is shared, so this repeats those cases, unchanged, on R19E.
+and mate arithmetic is shared, so this repeats those cases, unchanged, on R19F.
 Modules that also assert the product name or the native readiness of their own
 release cannot pass on any later core and are not listed.
 """

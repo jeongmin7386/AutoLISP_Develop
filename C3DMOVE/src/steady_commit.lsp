@@ -1,4 +1,4 @@
-;;; R19E commit layer. A full guard rereads the ledger, both solids and every
+;;; Commit layer added in R19E. A full guard rereads the ledger, both solids and every
 ;;; registration. Seven of the seventeen guards of one PROFILE commit follow
 ;;; another full guard with nothing but Lisp memory work in between, so the
 ;;; drawing cannot differ. Only those may stand on the guard before them.
@@ -103,50 +103,3 @@
       (if (and gb-raw (eq (type gb-doc) 'ENAME))
         (setq *c3d-g6b-unpack-cache* (list gb-doc gb-raw gb-value)))
       gb-value)))
-
-;;; Group codes 1 to 255 are proved integers by one native pass that refuses a
-;;; real number. Whether this AutoCAD refuses is tried once per commit; without
-;;; that proof, or on any other code, each code type is taken as before.
-(defun c3d-r19e-strict-p ()
-  (if (null *r19e-strict*)
-    (setq *r19e-strict*
-      (if (and (equal (vl-catch-all-apply 'vl-list->string (list (list 90 91))) "Z[")
-               (vl-catch-all-error-p (vl-catch-all-apply 'vl-list->string (list (list 90 91.0))))
-               (vl-catch-all-error-p (vl-catch-all-apply 'vl-list->string (list (list 90.0 91)))))
-        'YES 'NO)))
-  (eq *r19e-strict* 'YES))
-
-(defun c3d-r19e-codes-p (re-live re-types / re-tail re-count re-ok)
-  (if (and (c3d-r19e-commit-p) (cadddr re-types))
-    (progn
-      (setq re-tail (if (equal (car re-live) '(1 . "C3D_G6_TYPED_V1")) re-live
-              (cdr (member '(100 . "AcDbXrecord") re-live))) re-ok T)
-      (if (and (equal (car re-tail) '(280 . 1)) (eq (type (caar re-tail)) 'INT)) (setq re-tail (cdr re-tail)))
-      (if (and (equal (car re-tail) '(1 . "C3D_G6_TYPED_V1")) (c3d-r19e-strict-p))
-        (progn
-          (setq re-count (- (length re-live) (length re-tail)))
-          (while (and re-ok (> re-count 0))
-            (setq re-ok (eq (type (caar re-live)) 'INT) re-live (cdr re-live) re-count (1- re-count)))
-          (and re-ok (eq (type (vl-catch-all-apply 'vl-list->string (list (mapcar 'car re-tail)))) 'STR)))))))
-
-(defun c3d-r19c-row-types (rc-rows / rc-codes rc-tails rc-types rc-rest rc-kind)
-  (if (and (vl-every 'listp rc-rows)
-           (vl-every 'numberp (setq rc-codes (mapcar 'car rc-rows))))
-    (progn
-      (setq rc-types (mapcar 'type (setq rc-tails (mapcar 'cdr rc-rows))) rc-rest rc-types)
-      (foreach rc-kind '(STR INT REAL ENAME LIST) (setq rc-rest (vl-remove rc-kind rc-rest)))
-      (if (null rc-rest)
-        (progn
-          (setq rc-codes (mapcar 'type rc-codes))
-          (list rc-codes rc-types
-            (if (member 'LIST rc-types) (vl-remove-if 'atom rc-tails))
-            (null (vl-remove 'INT rc-codes))))))))
-
-(defun c3d-r19c-row-match (rc-live rc-types / rc-tails rc-nested)
-  (and (or (c3d-r19e-codes-p rc-live rc-types)
-           (equal (car rc-types) (mapcar 'type (mapcar 'car rc-live))))
-       (equal (cadr rc-types) (mapcar 'type (setq rc-tails (mapcar 'cdr rc-live))))
-       (or (not (caddr rc-types))
-           (and (= (length (caddr rc-types))
-                   (length (setq rc-nested (vl-remove-if 'atom rc-tails))))
-                (vl-every 'c3d-au1-same-p rc-nested (caddr rc-types))))))

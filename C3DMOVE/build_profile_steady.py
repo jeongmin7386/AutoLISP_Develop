@@ -1,4 +1,4 @@
-"""R19E Lisp release: the R19D package without guards repeated on an untouched drawing."""
+"""R19F Lisp release: the R19D package without guards repeated on an untouched drawing."""
 from collections import Counter
 import re
 
@@ -9,11 +9,11 @@ from build_push import _windows
 from samples.package import DIST, write_checked
 from samples.package_push import _symbols
 
-CORE = "C3D_Core_1_86_2_L27_R19E.lsp"
-LOADER = "C3D_Load_1_86_2_L27_R19E.lsp"
-PRODUCT = "1.86.2-COLLISION-R19E"
-PACKAGE = "C3DMOVE_R19E"
-GUIDE = "JOG_2022_R19E.txt"
+CORE = "C3D_Core_1_86_2_L27_R19F.lsp"
+LOADER = "C3D_Load_1_86_2_L27_R19F.lsp"
+PRODUCT = "1.86.2-COLLISION-R19F"
+PACKAGE = "C3DMOVE_R19F"
+GUIDE = "JOG_2022_R19F.txt"
 EXAMPLE, ROLLER, LIGHT, BLANK = r19d.EXAMPLE, r19d.ROLLER, r19d.LIGHT, r19d.BLANK
 # This drawing shares the "19D" of the release by name only; it came with R19C.
 ROLLER_LIGHT = r19d.ROLLER_LIGHT
@@ -30,12 +30,12 @@ _lf = r19d.r19c.r19b._lf
 def _brand(text):
     # Only uppercase Lisp release markers change. Keep c3d-r19b-* to c3d-r19d-*,
     # the R19 Jog INFO tag, and the 19B, 19C and 19D model names.
-    return text.replace("R19D", "R19E")
+    return text.replace("R19D", "R19F")
 
 
 def _loader(previous, original, core, helpers):
     text = replace_one(_brand(_lf(previous)), "build_profile_quick.py", "build_profile_steady.py")
-    text = replace_one(text, "*c3d-l27-r19d-file*", "*c3d-l27-r19e-file*")
+    text = replace_one(text, "*c3d-l27-r19d-file*", "*c3d-l27-r19f-file*")
     text = replace_one(text, "c:C3DPROFILEBUILD ", f"c:C3DPROFILEBUILD {' '.join(helpers)} ")
     text = replace_one(text, f"(vl-file-size jl-path) {len(original)}",
                        f"(vl-file-size jl-path) {len(core)}")
@@ -51,7 +51,7 @@ def _loader(previous, original, core, helpers):
         if len(loader) == size:
             return loader
         size = len(loader)
-    raise ValueError("Unstable R19E loader size")
+    raise ValueError("Unstable R19F loader size")
 
 
 def _scripts(base):
@@ -65,22 +65,22 @@ def _scripts(base):
             or lines[-1] != f";;; C3D-PACKAGE-END {PRODUCT} LOADER=27".encode()
             or text.count('(list "C3D_JOG_25" jb-protocol "L27-R19")') != 1
             or COLLISION_DLL not in text or _symbols(core) != JOG_FUNCTIONS | COLLISION_FUNCTIONS):
-        raise ValueError("Unexpected R19E core markers or native protocol")
+        raise ValueError("Unexpected R19F core markers or native protocol")
     ready = re.findall(rb"\(foreach ci-fn '\(([^()]*)\)", core)
     if len(ready) != 1 or _symbols(ready[0]) != COLLISION_FUNCTIONS:
-        raise ValueError("R19E readiness must require all collision ABI 13 functions")
+        raise ValueError("R19F readiness must require all collision ABI 13 functions")
     helpers = re.findall(r"^[ \t]*\(defun\s+(c3d-r19e-[^\s()]+)", text.lower(), re.M)
     if not set(STEADY_REQUIRED).issubset(helpers):
-        raise ValueError("R19E core must include its guard functions")
+        raise ValueError("R19F core must include its guard functions")
     loader = _loader(base[r19d.LOADER], original, core, helpers)
     required = _required(base[r19d.LOADER]) | {name.encode() for name in helpers}
     if (_required(loader) != required or CORE.encode() not in loader or LOADER.encode() not in loader
             or JOG_DLL.encode() not in loader or any(name.upper().encode() not in loader for name in FIXTURES)):
-        raise ValueError("R19E sibling loader is incomplete")
+        raise ValueError("R19F sibling loader is incomplete")
     definitions = Counter(re.findall(rb"\(defun\s+([^\s()]+)", core.lower()))
     for name in required:
         if definitions[name] != 1:
-            raise ValueError(f"Missing or duplicated R19E release function {name.decode()}")
+            raise ValueError(f"Missing or duplicated R19F release function {name.decode()}")
     return {CORE: core, LOADER: loader}
 
 
@@ -97,7 +97,7 @@ def package_files():
     parts["START_HERE.txt"] = _windows((ROOT / "samples" / GUIDE).read_text(encoding="utf-8-sig"))
     # Update the release heading only. The native rebuild flags stay R19B and R19.
     build = _lf(base["Source/BUILD.txt"])
-    parts["Source/BUILD.txt"] = _windows(replace_one(build, "4.8 / R19D\n", "4.8 / R19E\n"))
+    parts["Source/BUILD.txt"] = _windows(replace_one(build, "4.8 / R19D\n", "4.8 / R19F\n"))
     return parts
 
 
@@ -111,7 +111,7 @@ def package():
         target.write_bytes(data)
         target.chmod(0o644)
         if target.read_bytes() != data:
-            raise ValueError(f"R19E release copy differs for {name}")
+            raise ValueError(f"R19F release copy differs for {name}")
         print(target)
     return archive
 

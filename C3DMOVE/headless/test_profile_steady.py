@@ -1,11 +1,10 @@
-"""R19E guard token, envelope proof and code types against the R19D definitions."""
-from unittest import TestCase, TestSuite
+"""R19F guard token and envelope proof."""
+from unittest import TestCase
 from unittest.mock import patch
 
 import cells
 from full_drawing import Ename
-from lisp import Sym, TRUE, Unsupported, codes_text, cons
-from quick import quick_core
+from lisp import Sym, TRUE, Unsupported, cons
 from steady import steady_core
 from test_collision import record
 from test_profile_quick import TOL, exact
@@ -41,7 +40,7 @@ class Host(TestCase):
                        "type": lambda v: Sym("ename") if isinstance(v, Ename) else cells.ltype(v),
                        "tblobjname": lambda *_: Ename("space"), "logand": lambda a, b: a & b,
                        "*r19c-io*": TRUE, "*r19b-io*": TRUE, "*r19c-io-cache*": None, "*r19d-live*": None,
-                       "*r19e-still*": None, "*r19e-stored*": None, "*r19e-strict*": None, "*r19c-tally*": None,
+                       "*r19e-still*": None, "*r19e-stored*": None, "*r19c-tally*": None,
                        "*c3d-g6b-unpack-cache*": None, "*c3d-rp-pack-cache*": None, "*c3d-rp-pack-active*": None})
 
     def call(self, name, *args):
@@ -267,77 +266,6 @@ class EnvelopeTests(Host):
         self.g["*c3d-rp-pack-active*"] = None
         self.call("c3d-r19e-stored", raw, self.payload)
         self.assertIsNone(self.g.get("*r19e-stored*"))
-
-
-class CodeTypeTests(Host):
-    """vl-list->string replaces a TYPE pass only where it refuses a real number."""
-    def rows(self, count=40):
-        payload = [cons(1, "C3D_G6_TYPED_V1"), *(cons((90, 40, 1)[i % 3], (i, float(i), str(i))[i % 3]) for i in range(count))]
-        return [cons(-1, Ename("record")), cons(0, "XRECORD"), cons(330, Ename("nod")), cons(100, "AcDbXrecord"),
-                cons(280, 1), *payload]
-
-    def edits(self, rows):
-        real = lambda i: [*rows[:i], cons(float(rows[i].car), rows[i].cdr), *rows[i+1:]]
-        out = {f"real code {i}": real(i) for i in (0, 1, 2, 3, 4, 5, 6, 20, len(rows)-1)}
-        out.update({"same": rows, "value type": [*rows[:-1], cons(rows[-1].car, "text")],
-                    "real value": [*rows[:7], cons(rows[7].car, 1.5), *rows[8:]], "short": rows[:-1],
-                    "no marker": rows[:5] + rows[6:], "code 0": [*rows[:-1], cons(0, rows[-1].cdr)],
-                    "large code": [*rows[:-1], cons(1071, rows[-1].cdr)]})
-        return out
-
-    def answers(self, live, reference):
-        self.g["*r19c-io-cache*"] = None
-        return exact(self.call("c3d-g6n-flat-equal-p", cells.deep(live), cells.deep(reference)))
-
-    def table(self):
-        out = {}
-        for whole in (True, False):
-            rows = self.rows() if whole else self.rows()[5:]
-            for name, live in self.edits(rows).items():
-                out[whole, name] = self.answers(live, rows)
-        return out
-
-    def test_same_decision_as_r19d_for_every_change(self):
-        new = self.table()
-        old = PreviousTable("runTest")
-        self.addCleanup(old.doCleanups)
-        old.setUp()
-        self.assertEqual(new, old.table())
-        self.assertEqual({name for (whole, name), ok in new.items() if whole and ok == exact(TRUE)}, {"same"})
-
-    def test_lenient_or_missing_native_keeps_the_type_pass(self):
-        rows = self.rows()
-        expected = self.table()
-        lenient = lambda codes: "".join(chr(int(c)) for c in codes)
-
-        def broken(_):
-            raise ValueError("no function definition")
-        for name, native in (("rounds", lenient), ("always fails", broken), ("no string", lambda _: None)):
-            with self.subTest(name):
-                self.g["vl-list->string"], self.g["*r19e-strict*"] = native, None
-                self.assertFalse(self.call("c3d-r19e-strict-p"))
-                self.assertEqual(self.table(), expected)
-        self.assertEqual(self.answers(rows, rows), exact(TRUE))
-
-    def test_the_native_is_proved_once_per_commit(self):
-        calls = []
-        self.g["vl-list->string"] = lambda codes: (calls.append(len(codes)), codes_text(codes))[1]
-        rows = self.rows()
-        for _ in range(3):
-            self.answers(rows, rows)
-        self.assertEqual(calls.count(2), 3, "three probes, once")
-        self.assertEqual(self.g["*r19e-strict*"], "yes")
-
-
-class PreviousTable(CodeTypeTests):
-    core = staticmethod(quick_core)
-
-    def runTest(self):
-        pass
-
-
-def load_tests(loader, tests, pattern):
-    return TestSuite(loader.loadTestsFromTestCase(case) for case in (GuardTests, EnvelopeTests, CodeTypeTests))
 
 
 if __name__ == "__main__":

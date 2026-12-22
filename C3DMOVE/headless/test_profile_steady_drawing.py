@@ -1,6 +1,6 @@
-"""R19D and R19E on the same complete drawing: same results, same refusals.
+"""R19D and R19F on the same complete drawing: same results, same refusals.
 
-R19E leaves out the second full read when a guard follows a guard with no
+R19F leaves out the second full read when a guard follows a guard with no
 outside call in between. These cases prove both halves of that sentence: no
 outside call lies in such a gap, and a change that starts during any outside
 call of the commit is refused by both releases at the same stage.
@@ -107,7 +107,7 @@ class SameResultTests(DrawingPair):
         def play(case):
             case.open_drawing()
             out = [case.state()]
-            # The second commit starts from the record that R19E itself wrote.
+            # The second commit starts from the record that R19F itself wrote.
             for angles, end in (((.05, .1), "CLICK"), ((-.04,), "CLICK"), (None, "CLICK"), ((.05,), "ESC")):
                 out += [case.run_drag(angles or (case.pose()[0],), end), case.state()]
             return out
@@ -273,7 +273,7 @@ for _step in OutsideChangeTests.STEPS:
 class InsideGuardTests(DrawingPair):
     """The ledger changes during the one DLL call inside a full guard, after its read.
 
-    R19D met it in the next guard. R19E may meet it one guard later, but still
+    R19D met it in the next guard. R19F may meet it one guard later, but still
     before the next entity or ledger write.
     """
     def check(self, count, written):

@@ -517,25 +517,32 @@ AutoCAD 2022에서 R19D로 더 확인할 항목이다.
 | `test_profile_quick_regression.py` | R19C의 확정, 실패 복구, 원형 캠, 취소 사례를 R19D에서 다시 실행 |
 | `test_profile_quick_package.py` | 로더와 DLL 호환, 예제 24개 탐색, 파일 훼손 거부, ZIP 구성 |
 
-`python3 -B headless/check_mechanisms.py`는 밀기, 연쇄, 쐐기, 중계, 분기, 병합, 회전, 레버, 원형 캠, 스프링의 기존 검사 58개 모듈 506건을 최신 코어에서 다시 실행한다. R19D와 R19E에서 각각 통과했다. 자기 버전의 제품 이름이나 DLL 이름을 검사하는 준비 명령 모듈은 이후 버전에서 통과할 수 없어 제외했다. 같은 모듈은 R19C 코어에서도 똑같이 실패한다. `python3 -B headless/measure_quick.py preview`와 `commit`은 두 버전의 LISP 연산 수를 센다.
+`python3 -B headless/check_mechanisms.py`는 밀기, 연쇄, 쐐기, 중계, 분기, 병합, 회전, 레버, 원형 캠, 스프링의 기존 검사 58개 모듈 506건을 최신 코어에서 다시 실행한다. R19D와 R19F에서 각각 통과했다. 자기 버전의 제품 이름이나 DLL 이름을 검사하는 준비 명령 모듈은 이후 버전에서 통과할 수 없어 제외했다. 같은 모듈은 R19C 코어에서도 똑같이 실패한다. `python3 -B headless/measure_quick.py preview`와 `commit`은 두 버전의 LISP 연산 수를 센다.
 
-## R19E 확정 가속
+## R19F 확정 가속
 
-**AutoCAD 2022 실기 기록은 아직 없다.** 비교 기준은 R19D 기록(확정 4,860 ms, 도면 반영 4,391 ms, `GUARD` 17회 3,312 ms, `COMPARE` 60회 2,563 ms, `DECODE` 797 ms)이다.
+**R19F의 AutoCAD 2022 실기 기록은 아직 없다.** 아래는 폐기한 R19E의 기록이다([CSV](reference/R19E_measurements.csv)). 같은 도면, 마우스 입력이고 누적각은 다르다. 각 1회다.
+
+| 버전 | 누적각 | 이동 시도 | 평균 시도 (ms) | 확정 전체 (ms) | 도면 반영 (ms) | `GUARD` | `COMPARE` | `DECODE` (ms) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| R19D | +796.205° | 394 | 27.5 | 4,860 | 4,391 | 17회 3,312 ms | 60회 2,563 ms | 797 |
+| R19E | −734.579° | 647 | 23.1 | **10,985** | 9,438 | 10회 7,094 ms | 38회 **9,736 ms** | 63 |
+
+R19E는 `DRAG_COMMITTED`, `COMMIT / PASS / PROFILE_SUPPORT`, `PROFILE_SINGLE_PUBLISH`, `GAP=0`, 미리보기 쓰기 0회로 정상 확정했다. `GUARD` 10회와 `GUARD-SAME` 7회는 설계와 같다. 팔로워 높이 9.99973은 캠 윤곽을 따로 계산한 값과 일치한다. **사용자가 확정 후 `U`와 `REDO`의 정상 동작을 확인했다.** 확정이 느려진 원인은 [HANDOFF](HANDOFF_R19C.md#r19e와-r19f-진행-상태)에 적었다.
 
 AutoCAD 2022에서 확인할 항목이다.
 
 - `COMMIT-IO`에서 정상 확정 1회의 `GUARD`가 10회, `GUARD-SAME`이 7회인지 본다. 다르면 확정 경로가 모의 도면과 다르다는 뜻이다.
 - 같은 도면을 R19D와 같은 누적각으로 3회 이상 확정하고 `COMMIT-TOTAL-MS`의 중앙값을 비교한다. 짧은 구동과 긴 구동 뒤의 확정을 나눠 적는다.
-- `U`·`REDO`, 저장 후 재개방, Esc, 무이동 확정, 롤러 모델, 연속 구동, 다른 기구의 확정을 확인한다. R19C 이후 아직 실기로 확인하지 못한 항목이다.
+- 저장 후 재개방, Esc, 무이동 확정, 롤러 모델, 연속 구동, 다른 기구의 확정을 확인한다. R19C 이후 아직 실기로 확인하지 못한 항목이다. `U`·`REDO`는 R19F에서도 한 번 다시 본다.
 
 자동 검사는 `headless/test_profile_steady*.py` 네 모듈이다. 모두 `verify.py`에 등록돼 있다.
 
 | 모듈 | 확인하는 내용 |
 |---|---|
-| `test_profile_steady.py` | 생략 조건. 표시한 자리에서만, 직전 전체 재확인이 증명한 객체가 그대로일 때만, 확정 안에서만 생략하는지. DLL, 명령, 엔티티 쓰기, 기록 쓰기, Undo 닫기 경로가 각각 생략을 끊는지. 복구가 시작되면 끝까지 전체를 읽는지. 저장 기록 증명과 형식 검사의 판정이 R19D와 같은지 |
-| `test_profile_steady_drawing.py` | 같은 모의 도면을 R19D와 R19E로 끝까지 실행. 결과, 화면 자세, 저장 기록, 외부 호출 순서가 같은지. 생략한 7회의 직전 구간에 외부 호출이 하나도 없는지. 확정 도중 외부 변경 12종을 같은 사유로 거부하는지 |
-| `test_profile_steady_regression.py` | R19C의 확정, 실패 복구, 원형 캠, 취소 사례를 R19E에서 다시 실행 |
+| `test_profile_steady.py` | 생략 조건. 표시한 자리에서만, 직전 전체 재확인이 증명한 객체가 그대로일 때만, 확정 안에서만 생략하는지. DLL, 명령, 엔티티 쓰기, 기록 쓰기, Undo 닫기 경로가 각각 생략을 끊는지. 복구가 시작되면 끝까지 전체를 읽는지. 방금 저장한 기록만 직접 대조로 증명하고 나머지는 기존 대조로 돌아가는지 |
+| `test_profile_steady_drawing.py` | 같은 모의 도면을 R19D와 R19F로 끝까지 실행. 결과, 화면 자세, 저장 기록, 외부 호출 순서가 같은지. 생략한 7회의 직전 구간에 외부 호출이 하나도 없는지. 확정 도중 외부 변경 12종을 같은 사유로 거부하는지 |
+| `test_profile_steady_regression.py` | R19C의 확정, 실패 복구, 원형 캠, 취소 사례를 R19F에서 다시 실행 |
 | `test_profile_steady_package.py` | 로더와 DLL 호환, 예제 24개 탐색, 파일 훼손 거부, ZIP 구성 |
 
 외부 변경 검사는 변경 시점 7개와 변경 종류 8개의 조합 56건 가운데 12건을 `verify.py`에서 실행한다. 전체 조합은 `RUN_ALL=1 python3 -B headless/test_profile_steady_drawing.py`로 실행한다.

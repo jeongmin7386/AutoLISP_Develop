@@ -1,4 +1,4 @@
-"""Every case of the R19C commit, recovery, preview and preparation on R19E."""
+"""Every case of the R19C commit, recovery, preview and preparation on R19F."""
 from unittest import TestSuite
 
 import test_profile_fast as fast

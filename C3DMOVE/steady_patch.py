@@ -1,6 +1,8 @@
-"""R19E: guards that follow a guard with no outside call in between, and one encode less.
+"""R19F: guards that follow a guard with no outside call in between, and one encode less.
 
-Input is the assembled R19D core with LF line endings.
+Input is the assembled R19D core with LF line endings. The c3d-r19e-* names come
+from R19E, which had one more change: integer group codes were proved with
+vl-list->string. In AutoCAD 2022 that cost about 0.5 s per ledger comparison.
 """
 from build import replace_one
 from quick_patch import replace_functions
@@ -90,7 +92,7 @@ CODEC = (
 SCOPE = (
     ("        LEDGER-READ COMPARE DECODE GUARD)", "        LEDGER-READ COMPARE DECODE GUARD GUARD-SAME)"),
     ("*r19c-io* *r19c-io-cache* *r19d-live*\n    rc-all",
-     "*r19c-io* *r19c-io-cache* *r19d-live*\n    *r19e-still* *r19e-stored* *r19e-strict*\n    rc-all"),
+     "*r19c-io* *r19c-io-cache* *r19d-live*\n    *r19e-still* *r19e-stored*\n    rc-all"),
 )
 
 
