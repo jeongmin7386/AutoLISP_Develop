@@ -2,6 +2,19 @@
 
 새 도면의 기본 설정은 **Off**다. 모형 공간에서 `C3DCOLLISION`을 실행해 검사 방식을 고른 뒤 `CMOVE`로 이동한다.
 
+## AutoCAD 2022용 L27 R19H 구동 시작 가속
+
+[360면 평판](samples/C3DEX19_FLAT.dxf) · [360면 롤러](samples/C3DEX19B_ROLLER.dxf) · [90면 평판](samples/C3DEX19C_LIGHT.dxf) · [90면 롤러](samples/C3DEX19D_ROLLER_LIGHT.dxf) · [설치 및 비교 절차](samples/JOG_2022_R19H.txt)
+
+1. R19H ZIP을 새 폴더에 풀고 AutoCAD를 재시작한다. `OPEN`으로 `C3DEX19_FLAT.dxf`를 연다.
+2. `APPLOAD`에서 `C3D_Load_1_86_2_L27_R19H.lsp`를 고른다. DLL은 이전과 같은 입력 25, 충돌 13이다.
+3. `VS` → `R`, `C3DPROFILETEST`, `C3DPROFILEPREP` 순으로 진행한다. `CMOVE`에서 하늘색 캠을 회전한다.
+4. Enter로 확정하고 `C3DRESULT`에서 `START-TOTAL-MS`와 `DRIVE-START-MS`를 확인한다.
+
+R19H는 `CMOVE`를 시작해 부품을 움직일 수 있게 될 때까지의 대기를 줄인다. 시작할 때 저장 기록 11회와 솔리드 5회를 읽는 것은 그대로이고, 매번 모든 코드와 값을 비교한다. 값이 정수인지 실수인지는 `CMOVE`마다 처음 읽은 기록에서 한 번 확인하고 확정할 때 다시 확인한다. 이동 중 계산과 자세 확정은 R19G와 같다. **AutoCAD 2022 실기는 아직 없다.** 모의 도면과 자동 검사만 통과했다. [바뀐 계산과 유지한 검사](MOTION_PLAN.md#r19h-구동-시작의-비교)와 [실기 확인 항목](COLLISION_TESTS.md#r19h-구동-시작-가속)을 참조한다.
+
+배포본은 `.build/out/`에 DLL 두 개가 있는 상태에서 `python3 -B build_profile_start.py`로 조립한다.
+
 ## AutoCAD 2022용 L27 R19G 확정 가속
 
 [360면 평판](samples/C3DEX19_FLAT.dxf) · [360면 롤러](samples/C3DEX19B_ROLLER.dxf) · [90면 평판](samples/C3DEX19C_LIGHT.dxf) · [90면 롤러](samples/C3DEX19D_ROLLER_LIGHT.dxf) · [설치 및 비교 절차](samples/JOG_2022_R19G.txt)

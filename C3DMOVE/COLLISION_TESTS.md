@@ -519,6 +519,28 @@ AutoCAD 2022에서 R19D로 더 확인할 항목이다.
 
 `python3 -B headless/check_mechanisms.py`는 밀기, 연쇄, 쐐기, 중계, 분기, 병합, 회전, 레버, 원형 캠, 스프링의 기존 검사 58개 모듈 506건을 최신 코어에서 다시 실행한다. R19D, R19F, R19G에서 각각 통과했다. 자기 버전의 제품 이름이나 DLL 이름을 검사하는 준비 명령 모듈은 이후 버전에서 통과할 수 없어 제외했다. 같은 모듈은 R19C 코어에서도 똑같이 실패한다. `python3 -B headless/measure_quick.py preview`와 `commit`은 두 버전의 LISP 연산 수를 센다.
 
+## R19H 구동 시작 가속
+
+**AutoCAD 2022 실기 기록은 아직 없다.** 아래 시간은 모의 도면의 LISP 연산 수와 R19F에서 `C3DTIMING`으로 잰 단가로 계산한 추정이다.
+
+| 구간 | R19G | R19H (추정) |
+|---|---:|---:|
+| `DRIVE-START-MS` | 실기 1,282 ms | 약 0.2~0.3초 |
+| 시작 전체 (부품을 고르는 시간 제외) | 추정 4~5초 | 약 0.6초. 도면을 연 뒤 첫 `CMOVE`는 약 1.2초 |
+
+R19G의 시작 전체는 측정된 적이 없다. R19H부터 `START-TOTAL-MS`로 표시한다.
+
+AutoCAD 2022에서 확인할 항목이다.
+
+- `START-IO`에서 `LEDGER-READ` 11회, `ALL-BODIES` 5회, `GUARD` 4회인지 본다. `GUARD-SAME`은 없어야 한다.
+- 도면을 연 뒤 첫 `CMOVE`와, 확정한 뒤 이어서 실행한 `CMOVE`의 `START-TOTAL-MS`를 나누어 적는다. 두 번째에는 부호화가 없다.
+- `DRIVE-START-MS`를 R19G의 1,282 ms와 비교한다. 줄지 않았다면 `START-IO`와 `START-VERIFY-MS`로 원인을 찾는다.
+- `COMMIT-TOTAL-MS`는 R19G와 비슷해야 한다. 확정의 `COMPARE`는 37회다.
+- 다른 기구(원형 캠, 레버 등)의 `CMOVE`도 시작 방식이 바뀌었다. 하나 이상 구동하고 확정한다.
+- 아래 R19G의 남은 확인 항목도 그대로 유효하다.
+
+`headless/test_profile_start_drawing.py`는 `CMOVE`부터 확정까지를 R19G와 나란히 실행한다. 시작 중 외부 호출 11곳에서 저장 기록, 솔리드, 소유 정보가 바뀌는 경우 8가지, 모두 88조합의 거부 시점과 사유를 비교한다. 저장 기록의 형식만 바뀐 경우만 R19G보다 늦게, 확정의 첫 읽기에서 거부된다. 확정 도중에 바뀌는 56조합은 R19G와 결과가 모두 같다. 입력이나 미리보기의 시작이 거부되는 경우도 비교한다. 기본 실행은 시작 15조합과 확정 6조합이고 `RUN_ALL=1`이면 전체를 실행한다. `python3 -B headless/measure_start.py`는 두 판의 시작 구간 LISP 연산 수를 센다.
+
 ## R19G 확정 가속
 
 AutoCAD 2022 실기 기록이다([R19G](reference/R19G_measurements.csv), [R19F](reference/R19F_measurements.csv)). 같은 도면, 마우스 입력, 누적각 +113.731°와 +112.130°다. 각 1회다.
