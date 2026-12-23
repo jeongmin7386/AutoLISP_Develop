@@ -2,6 +2,20 @@
 
 새 도면의 기본 설정은 **Off**다. 모형 공간에서 `C3DCOLLISION`을 실행해 검사 방식을 고른 뒤 `CMOVE`로 이동한다.
 
+## AutoCAD 2022용 L27 R19J 취소 대기 단축
+
+[360면 평판](samples/C3DEX19_FLAT.dxf) · [360면 롤러](samples/C3DEX19B_ROLLER.dxf) · [90면 평판](samples/C3DEX19C_LIGHT.dxf) · [90면 롤러](samples/C3DEX19D_ROLLER_LIGHT.dxf) · [설치 및 비교 절차](samples/JOG_2022_R19J.txt)
+
+1. R19J ZIP을 새 폴더에 풀고 AutoCAD를 재시작한다. `OPEN`으로 `C3DEX19_FLAT.dxf`를 연다.
+2. `APPLOAD`에서 `C3D_Load_1_86_2_L27_R19J.lsp`를 고른다. DLL은 이전과 같은 입력 25, 충돌 13이다.
+3. `VS` → `R`, `C3DPROFILETEST`, `C3DPROFILEPREP` 순으로 진행한다. `CMOVE`에서 하늘색 캠을 회전한다.
+4. Enter로 확정하고 `C3DRESULT`에서 `START-TOTAL-MS`, `CLICK-TOTAL-MS`, `COMMIT-TOTAL-MS`를 확인한다.
+5. 다시 `CMOVE`로 구동하다가 Esc로 취소하고 `C3DRESULT`에서 `CANCEL-TOTAL-MS`, `CANCEL-CHECK-MS`를 확인한다.
+
+Esc로 취소하면 도면 전체를 한 번 다시 읽어 아무것도 바뀌지 않았는지 확인한다. R19J는 이 확인을 확정과 같은 빠른 비교로 바꿔 취소 뒤의 대기를 줄인다. 읽는 횟수와 코드, 값, 정수·실수 형식의 대조는 줄이지 않았다. 이 확인 도중에 Esc를 한 번 더 눌러도 한 번 다시 확인한다. 시작을 빠르게 한 R19H와 클릭 직후를 빠르게 한 R19I의 변경을 모두 포함한다. **AutoCAD 2022 실기는 아직 없다.** 모의 도면과 자동 검사만 통과했다. [바뀐 계산과 유지한 검사](MOTION_PLAN.md#r19j-esc-뒤의-확인)와 [실기 확인 항목](COLLISION_TESTS.md#r19j-취소-대기-단축)을 참조한다.
+
+배포본은 `.build/out/`에 DLL 두 개가 있는 상태에서 `python3 -B build_profile_cancel.py`로 조립한다.
+
 ## AutoCAD 2022용 L27 R19I 확정 대기 단축
 
 [360면 평판](samples/C3DEX19_FLAT.dxf) · [360면 롤러](samples/C3DEX19B_ROLLER.dxf) · [90면 평판](samples/C3DEX19C_LIGHT.dxf) · [90면 롤러](samples/C3DEX19D_ROLLER_LIGHT.dxf) · [설치 및 비교 절차](samples/JOG_2022_R19I.txt)
