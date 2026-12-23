@@ -194,10 +194,17 @@ def chain(fn):
     return lambda *xs: boolean(all(fn(a, b) for a, b in zip(xs, xs[1:])))
 
 
+def flip(value):
+    """BITWISE NOT. AutoLISP refuses a real number here, even a whole one."""
+    if type(value) is not int:
+        raise ValueError("bad argument type: fixnump")
+    return ~value
+
+
 BUILTINS = {
     "+": lambda *xs: sum(xs), "*": lambda *xs: math.prod(xs),
     "-": lambda x, *xs: reduce(operator.sub, xs, x) if xs else -x, "/": divide,
-    "1+": lambda x: x + 1, "1-": lambda x: x - 1,
+    "1+": lambda x: x + 1, "1-": lambda x: x - 1, "~": flip,
     "min": lambda *xs: min(xs), "max": lambda *xs: max(xs), "abs": abs, "sqrt": math.sqrt, "sin": math.sin,
     "cos": math.cos, "atan": lambda y, x=None: math.atan(y) if x is None else math.atan2(y, x),
     "expt": pow, "fix": math.trunc, "float": float, "rem": math.fmod,

@@ -23,9 +23,11 @@ def exact(value):
 
 
 class BothCores(TestCase):
+    kinds = fast_core, quick_core
+
     def setUp(self):
         self.enterContext(cells.shared())
-        self.cores = fast_core(), quick_core()
+        self.cores = tuple(kind() for kind in self.kinds)
         for vm in self.cores:
             before = vm.globals.copy()
             self.addCleanup(lambda vm=vm, before=before: (vm.globals.clear(), vm.globals.update(before)))

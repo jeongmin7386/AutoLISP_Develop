@@ -2,6 +2,19 @@
 
 새 도면의 기본 설정은 **Off**다. 모형 공간에서 `C3DCOLLISION`을 실행해 검사 방식을 고른 뒤 `CMOVE`로 이동한다.
 
+## AutoCAD 2022용 L27 R19G 확정 가속
+
+[360면 평판](samples/C3DEX19_FLAT.dxf) · [360면 롤러](samples/C3DEX19B_ROLLER.dxf) · [90면 평판](samples/C3DEX19C_LIGHT.dxf) · [90면 롤러](samples/C3DEX19D_ROLLER_LIGHT.dxf) · [설치 및 비교 절차](samples/JOG_2022_R19G.txt)
+
+1. R19G ZIP을 새 폴더에 풀고 AutoCAD를 재시작한다. `OPEN`으로 `C3DEX19_FLAT.dxf`를 연다.
+2. `APPLOAD`에서 `C3D_Load_1_86_2_L27_R19G.lsp`를 고른다. DLL은 이전과 같은 입력 25, 충돌 13이다.
+3. `VS` → `R`, `C3DPROFILETEST`, `C3DPROFILEPREP` 순으로 진행한다. `CMOVE`에서 하늘색 캠을 회전한다.
+4. Enter로 확정하고 `C3DRESULT`에서 `COMMIT-TOTAL-MS`를 확인한다. 이전 버전과 같은 도면, 같은 누적각으로 비교한다.
+
+R19G는 R19F의 확정에서 가장 큰 두 계산을 줄인다. 저장 기록의 값이 정수인지 실수인지는 새 기록마다 한 번만 확인한다. 코드와 값은 지금처럼 읽을 때마다 전부 비교한다. 이동해도 변하지 않는 솔리드 정의는 앞서 만든 저장 형식을 다시 쓴다. 저장되는 내용은 R19F와 같다. **AutoCAD 2022 실기는 아직 없다.** 모의 도면과 자동 검사만 통과했다. R19F의 실기 확정은 2.8초였다. [바뀐 계산과 유지한 검사](MOTION_PLAN.md#r19g-확정의-형식-확인과-부호화)와 [실기 확인 항목](COLLISION_TESTS.md#r19g-확정-가속)을 참조한다.
+
+배포본은 `.build/out/`에 DLL 두 개가 있는 상태에서 `python3 -B build_profile_once.py`로 조립한다.
+
 ## AutoCAD 2022용 L27 R19F 확정 가속
 
 [360면 평판](samples/C3DEX19_FLAT.dxf) · [360면 롤러](samples/C3DEX19B_ROLLER.dxf) · [90면 평판](samples/C3DEX19C_LIGHT.dxf) · [90면 롤러](samples/C3DEX19D_ROLLER_LIGHT.dxf) · [설치 및 비교 절차](samples/JOG_2022_R19F.txt)

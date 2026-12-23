@@ -17,13 +17,6 @@ WRITERS = ("entmod", "entupd", "entmake", "entdel", "command-s", "vl-cmdf", "set
            "c3d_ci22_scan_13", "c3d_ci22_prime_13")
 
 
-def flip(value):
-    """AutoLISP refuses a real number here, even a whole one."""
-    if type(value) is not int:
-        raise ValueError("bad argument type: fixnump")
-    return ~value
-
-
 def boxed(*kinds):
     """EQ of an AutoLISP where separately made values of these kinds differ."""
     return lambda a, b: None if type(a) in kinds else same_object(a, b)
@@ -44,7 +37,7 @@ class Timing(SteadyDrawing):
                 return self.now
             return {"ACADVER": "24.1s (LMS Tech)", "DWGNAME": "TEST.dxf"}.get(name) or plain(name)
 
-        self.timed = {"getvar": clock, "gc": lambda: None, "~": flip, "vl-prin1-to-string": repr,
+        self.timed = {"getvar": clock, "gc": lambda: None, "vl-prin1-to-string": repr,
                       "princ": lambda text="": self.output.append(str(text)),
                       "vl-princ-to-string": lambda v: str(v or "nil").upper() if isinstance(v, (Sym, type(None))) else str(v),
                       "rtos": lambda value, _mode, digits: f"{value:.{digits}f}",

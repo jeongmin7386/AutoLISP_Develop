@@ -86,6 +86,8 @@ class SteadyDrawing(OnSteadyCore, Drawing):
 
 
 class DrawingPair(TestCase):
+    old, new = PreviousDrawing, SteadyDrawing
+
     def one(self, kind, play):
         case = kind()
         case.play = play
@@ -96,7 +98,7 @@ class DrawingPair(TestCase):
         return case.output
 
     def both(self, play):
-        old, new = (self.one(kind, play) for kind in (PreviousDrawing, SteadyDrawing))
+        old, new = (self.one(kind, play) for kind in (self.old, self.new))
         for part_old, part_new in zip(old, new, strict=True):
             self.assertEqual(part_new, part_old)
         return new
@@ -129,6 +131,9 @@ class SameResultTests(DrawingPair):
 
 class GapTests(DrawingPair):
     """What runs between two guards, and which guards read the drawing."""
+    # COMMIT-IO calls: guard, guard-same, all-bodies, ledger-read, compare.
+    counts = (10, 7, 10, 14, 38)
+
     def watch(self, case, angles=(.05,)):
         log, depth, apply = [], [0], Runtime._apply
 
@@ -162,7 +167,7 @@ class GapTests(DrawingPair):
             case.open_drawing()
             return (*self.watch(case), case.calls())
 
-        old, new = self.one(PreviousDrawing, play), self.one(SteadyDrawing, play)
+        old, new = self.one(self.old, play), self.one(self.new, play)
         self.assertEqual(new[0], old[0])
         self.assertEqual(old[1], ["full"]*17)
         kept = [i+1 for i, kind in enumerate(new[1]) if kind == "kept"]
@@ -174,7 +179,7 @@ class GapTests(DrawingPair):
                     (self.assertEqual if i+1 in kept else self.assertNotEqual)(gap, [], "outside calls before this guard")
         # The same numbers are reported to the user.
         same = {"scan": 2, "prism": 1, "track": 3, "pack": 1, "ledger-write": 1, "decode": 1}
-        for calls, counts in ((old[3], (17, None, 17, 21, 60)), (new[3], (10, 7, 10, 14, 38))):
+        for calls, counts in ((old[3], (17, None, 17, 21, 60)), (new[3], self.counts)):
             names = ("guard", "guard-same", "all-bodies", "ledger-read", "compare")
             self.assertEqual(tuple(calls.get(k) for k in names), counts)
             self.assertEqual({k: calls.get(k) for k in same}, same)
@@ -202,7 +207,7 @@ class GapTests(DrawingPair):
             case.g["command-s"] = undo
             return (*self.watch(case), checks)
 
-        output, guards, gaps, checks = self.one(SteadyDrawing, play)
+        output, guards, gaps, checks = self.one(self.new, play)
         self.assertIn("late", checks, "the late native check did not run")
         self.assertEqual(guards[5], "full")
         self.assertIn("c3d_jog_check_25", gaps[5])
@@ -286,7 +291,7 @@ class InsideGuardTests(DrawingPair):
             self.assertTrue(case.changed)
             return output
 
-        status, reason, _, writes, *_ = self.one(SteadyDrawing, play)
+        status, reason, _, writes, *_ = self.one(self.new, play)
         self.assertEqual(status, "RECOVERY_BLOCKED")
         self.assertIn("BIND_LEDGER_CHANGED", reason)
         self.assertEqual(writes, written)
@@ -314,7 +319,7 @@ class FailedWriteTests(DrawingPair):
             output, guards, _ = GapTests.watch(self, case)
             return output, guards, case.state() == before
 
-        old, new = self.one(PreviousDrawing, play), self.one(SteadyDrawing, play)
+        old, new = self.one(self.old, play), self.one(self.new, play)
         self.assertEqual((new[0], new[2]), (old[0], old[2]))
         self.assertNotEqual(new[0][0], "DRAG_COMMITTED")
         self.assertEqual(len(new[1]), len(old[1]))
