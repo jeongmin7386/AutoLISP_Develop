@@ -517,7 +517,31 @@ AutoCAD 2022에서 R19D로 더 확인할 항목이다.
 | `test_profile_quick_regression.py` | R19C의 확정, 실패 복구, 원형 캠, 취소 사례를 R19D에서 다시 실행 |
 | `test_profile_quick_package.py` | 로더와 DLL 호환, 예제 24개 탐색, 파일 훼손 거부, ZIP 구성 |
 
-`python3 -B headless/check_mechanisms.py`는 밀기, 연쇄, 쐐기, 중계, 분기, 병합, 회전, 레버, 원형 캠, 스프링의 기존 검사 58개 모듈 506건을 최신 코어에서 다시 실행한다. R19D, R19F, R19G에서 각각 통과했다. 자기 버전의 제품 이름이나 DLL 이름을 검사하는 준비 명령 모듈은 이후 버전에서 통과할 수 없어 제외했다. 같은 모듈은 R19C 코어에서도 똑같이 실패한다. `python3 -B headless/measure_quick.py preview`와 `commit`은 두 버전의 LISP 연산 수를 센다.
+`python3 -B headless/check_mechanisms.py`는 밀기, 연쇄, 쐐기, 중계, 분기, 병합, 회전, 레버, 원형 캠, 스프링의 기존 검사 58개 모듈 506건을 최신 코어에서 다시 실행한다. R19D, R19F, R19G, R19H, R19I에서 각각 통과했다. 자기 버전의 제품 이름이나 DLL 이름을 검사하는 준비 명령 모듈은 이후 버전에서 통과할 수 없어 제외했다. 같은 모듈은 R19C 코어에서도 똑같이 실패한다. `python3 -B headless/measure_quick.py preview`와 `commit`은 두 버전의 LISP 연산 수를 센다.
+
+## R19I 확정 대기 단축
+
+**AutoCAD 2022 실기 기록은 아직 없다.** 아래 시간은 `C3DTIMING`으로 잰 단가로 계산한 추정이다. `C3DEX19_FLAT` 기준이다.
+
+| 구간 | R19H (추정) | R19I (추정) |
+|---|---:|---:|
+| 클릭 직후의 재확인 | 약 0.4초 | 약 0.11초. 도면을 연 뒤 첫 확정은 약 0.17초 |
+| 확정 `COMMIT-TOTAL-MS` | 약 1.2초 (R19G 실기 1,203 ms) | 약 1.1초 |
+| 클릭부터 확정이 끝날 때까지 | 약 1.6초 | 약 1.2~1.3초 |
+
+R19H까지는 클릭 직후의 재확인이 측정되지 않았다. R19I부터 `CLICK-CHECK-MS`와 `CLICK-TOTAL-MS`로 표시한다.
+
+AutoCAD 2022에서 확인할 항목이다.
+
+- `CLICK-IO`에서 `LEDGER-READ`, `ALL-BODIES`, `GUARD`가 각 1회인지 본다.
+- 도면을 연 뒤 첫 확정과 이어서 한 확정의 `CLICK-CHECK-MS`를 나누어 적는다. 저장 기록의 형식 표는 첫 확정에서만 새로 만든다.
+- `CLICK-TOTAL-MS`가 `CLICK-CHECK-MS`와 `COMMIT-TOTAL-MS`의 합보다 크게 길면 입력을 닫는 과정에서 원인을 찾는다.
+- `COMMIT-IO`의 횟수는 R19H와 같아야 한다. `GUARD` 10회, `GUARD-SAME` 7회, `ALL-BODIES` 10회, `LEDGER-READ` 14회, `COMPARE` 37회, `RECORD-TYPES` 2회다.
+- 구동 중 Shift와 휠 버튼으로 시점을 돌린 뒤 이어서 구동하고 확정한다. 시점 회전 뒤의 재확인도 바뀌었다.
+- 다른 기구(원형 캠, 레버 등)의 클릭 직후 재확인도 바뀌었다. 하나 이상 구동하고 확정한다.
+- 아래 R19H와 R19G의 남은 확인 항목도 그대로 유효하다.
+
+`headless/test_profile_click_drawing.py`는 `CMOVE`부터 확정까지를 R19H와 나란히 실행한다. 시작의 마지막 확인부터 확정의 첫 읽기 사이에 도면이 바뀌는 32조합과 시점 회전 중에 바뀌는 24조합에서 결과와 사유, 외부 호출 순서가 모두 같다. 확정 도중에 바뀌는 56조합도 같다. 형식만 바뀐 경우를 포함하며 R19I에서 새로 생긴 예외는 없다. 기본 실행은 17조합과 6조합이고 `RUN_ALL=1`이면 전체를 실행한다.
 
 ## R19H 구동 시작 가속
 

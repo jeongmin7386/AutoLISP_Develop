@@ -27,7 +27,7 @@ class SinglePublishTests(perf.ProfileMotionTests):
         if serial is not None:
             self.before = self.drawing = self.source = self.put(self.before, "serial", serial)
             self.g["*c3d-pv-last*"] = self.before
-        self.g["*r19b-io*"] = None
+        self.g.update({"*r19b-io*": None, "*r19b-verify-ms*": None})
         self.g["c3d-m6c-view"] = lambda: self.get(self.g["*c3d-m6c-start-state*"], "view")
         self.g.pop("c3d-g6u-verify")
         self.commit_reads = []
@@ -45,7 +45,7 @@ class SinglePublishTests(perf.ProfileMotionTests):
         self.assertFalse(self.ops)
 
     def io(self, stage, frame):
-        if stage == "read" and not fast_core()._get("*r19b-io*"):
+        if stage == "read" and fast_core()._get("*r19b-verify-ms*") is None:
             # Opening and unwritten-source observation happen outside the
             # publication timer. Neither may start a transaction.
             self.assertIsNone(frame)
