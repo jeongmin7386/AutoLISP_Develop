@@ -11,7 +11,7 @@
 3. `VS` → `R`, `C3DPROFILETEST`, `C3DPROFILEPREP` 순으로 진행한다. `CMOVE`에서 하늘색 캠을 회전한다.
 4. Enter로 확정하고 `C3DRESULT`에서 `COMMIT-TOTAL-MS`를 확인한다. 이전 버전과 같은 도면, 같은 누적각으로 비교한다.
 
-R19F는 확정 중 도면 전체 재확인 17회 가운데, 직전 재확인 뒤에 도면 쓰기, 명령, DLL 호출이 전혀 없던 7회를 생략한다. 방금 저장한 기록을 다시 부호화하던 계산도 없앴다. 구동 계산은 R19D와 같다. **R19F의 AutoCAD 2022 시간은 아직 재지 않았다.** 같은 내용을 담은 R19E는 [실기](reference/R19E_measurements.csv)에서 확정이 11.0초로 R19D(4.9초)보다 느렸다. 함께 넣은 자료 형식 검사가 원인이어서 R19F에서 뺐다. R19E는 쓰지 않는다. [생략 조건](MOTION_PLAN.md#r19f-확정의-재확인-생략)과 [실기 확인 항목](COLLISION_TESTS.md#r19f-확정-가속)을 참조한다.
+R19F는 확정 중 도면 전체 재확인 17회 가운데, 직전 재확인 뒤에 도면 쓰기, 명령, DLL 호출이 전혀 없던 7회를 생략한다. 방금 저장한 기록을 다시 부호화하던 계산도 없앴다. 구동 계산은 R19D와 같다. AutoCAD 2022 [실기](reference/R19F_measurements.csv)에서 확정은 2.8초, 이동 1회는 평균 23.0 ms였다. 같은 내용을 담은 R19E는 [실기](reference/R19E_measurements.csv)에서 확정이 11.0초로 R19D(4.9초)보다 느렸다. 함께 넣은 자료 형식 검사가 원인이어서 R19F에서 뺐다. R19E는 쓰지 않는다. [생략 조건](MOTION_PLAN.md#r19f-확정의-재확인-생략)과 [실기 확인 항목](COLLISION_TESTS.md#r19f-확정-가속)을 참조한다.
 
 배포본은 `.build/out/`에 DLL 두 개가 있는 상태에서 `python3 -B build_profile_steady.py`로 조립한다.
 

@@ -5,7 +5,7 @@ from unittest import TestCase, TestResult
 from unittest.mock import patch
 
 import cells
-from lisp import Runtime, Sym, TRUE, cons
+from lisp import Pair, Runtime, Sym, TRUE, cons, same_object
 from test_profile_quick import exact
 from test_profile_steady_drawing import SteadyDrawing
 
@@ -17,14 +17,16 @@ WRITERS = ("entmod", "entupd", "entmake", "entdel", "command-s", "vl-cmdf", "set
            "c3d_ci22_scan_13", "c3d_ci22_prime_13")
 
 
-def logand(*values):
+def flip(value):
     """AutoLISP refuses a real number here, even a whole one."""
-    if any(type(v) is not int for v in values):
+    if type(value) is not int:
         raise ValueError("bad argument type: fixnump")
-    out = values[0]
-    for v in values[1:]:
-        out &= v
-    return out
+    return ~value
+
+
+def boxed(*kinds):
+    """EQ of an AutoLISP where separately made values of these kinds differ."""
+    return lambda a, b: None if type(a) in kinds else same_object(a, b)
 
 
 class Timing(SteadyDrawing):
@@ -42,10 +44,9 @@ class Timing(SteadyDrawing):
                 return self.now
             return {"ACADVER": "24.1s (LMS Tech)", "DWGNAME": "TEST.dxf"}.get(name) or plain(name)
 
-        self.timed = {"getvar": clock, "gc": lambda: None, "logand": logand,
+        self.timed = {"getvar": clock, "gc": lambda: None, "~": flip, "vl-prin1-to-string": repr,
                       "princ": lambda text="": self.output.append(str(text)),
-                      "vl-princ-to-string": lambda v: v.upper() if isinstance(v, Sym) else str(v),
-                      "vl-list->string": lambda codes: "".join(map(chr, codes)),
+                      "vl-princ-to-string": lambda v: str(v or "nil").upper() if isinstance(v, (Sym, type(None))) else str(v),
                       "rtos": lambda value, _mode, digits: f"{value:.{digits}f}",
                       "wcmatch": lambda text, _: TRUE if "CANCEL" in text else None}
 
@@ -93,11 +94,12 @@ class TimingTests(TestCase):
                 self.assertRegex(line, r"^\S+\s+300\.000\s+300\.000\s+1\s")
                 self.assertNotIn("차 ", line)
             self.assertIn("1.86.2-COLLISION-R19F / ACADVER 24.1s (LMS Tech) / TEST.dxf", text)
-            self.assertIn("logand가 실수를 거부=YES / equal 1 1.0=YES", text)
+            self.assertRegex(text, r"NUMBERS \d{4} / REAL \d{3} / DEFINITION-ROWS \d{3,4} / BODIES 2")
+            self.assertIn("CHECK eq 정수=YES / 실수=YES / 문자열=YES / 방법=VALUES", text)
             self.assertIn("[C3DTIMING END]", text)
             self.assertEqual(d.state(), state)
             self.assertEqual(d.writes, [])
-        self.assertGreater(len(KEYS), 20)
+        self.assertEqual(len(KEYS), 17)
         self.on(play)
 
     def test_a_later_commit_and_result_are_the_same(self):
@@ -120,7 +122,7 @@ class TimingTests(TestCase):
             self.assertIn("먼저 C3D_Load_1_86_2_L27_R19F.lsp", text)
             text = d.timing(**{"entget": lambda *_: None, "dictsearch": lambda *_: None})
             self.assertIn("저장 기록이 없습니다", text)
-            self.assertNotIn("[C3DTIMING 1]", text)
+            self.assertNotIn("[C3DTIMING 2]", text)
             text = d.timing(**{"*c3d-session*": None})
             self.assertIn("측정하지 않았습니다", text)
         self.on(play)
@@ -131,12 +133,12 @@ class TimingTests(TestCase):
                 def call(*_):
                     raise ValueError(message)
                 return call
-            text = d.timing(**{"vl-list->string": stop("Function cancelled")})
+            text = d.timing(**{"vl-prin1-to-string": stop("Function cancelled")})
             self.assertIn("중단했습니다", text)
             self.assertNotIn("[C3DTIMING END]", text)
-            text = d.timing(**{"vl-list->string": stop("bad argument value")})
-            self.assertRegex(self.rows(text)["STRING-ALL"], r"^STRING-ALL\s+-\s+-\s+-.*1차 bad argument value / 2차 bad")
-            self.assertIn("300.000", self.rows(text)["READ"])
+            text = d.timing(**{"vl-prin1-to-string": stop("bad argument value")})
+            self.assertRegex(self.rows(text)["PRINT-1000"], r"^PRINT-1000\s+-\s+-\s+-.*1차 bad argument value / 2차 bad")
+            self.assertIn("300.000", self.rows(text)["ENCODE"])
             self.assertIn("[C3DTIMING END]", text)
         self.on(play)
 
@@ -144,34 +146,52 @@ class TimingTests(TestCase):
         def play(d):
             d.step = 20000
             text = d.timing()
-            self.assertIn("TIME-LIMIT", self.rows(text)["READ"])
+            self.assertIn("TIME-LIMIT", self.rows(text)["ENCODE"])
             self.assertNotIn("TIME-LIMIT", self.rows(text)["CURRENT"].split("2차")[0])
             self.assertIn("[C3DTIMING END]", text)
         self.on(play)
 
-    def test_candidate_refuses_what_the_shipped_comparison_refuses(self):
+    def test_prototype_refuses_what_the_shipped_comparison_refuses(self):
         def play(d):
             rows = d.g["entget"]("record")
-            at = next(i for i, r in enumerate(rows) if not isinstance(r, list) and r.car == 91)
+            at = next(i for i, r in enumerate(rows) if isinstance(r, Pair) and r.car == 91)
+            reals = [i for i, r in enumerate(rows) if isinstance(r, Pair) and type(r.cdr) is float]
+            whole = [i for i in reals if rows[i].cdr == 0.]
+            self.assertGreater(len(whole), 2)
             code, value = rows[at].car, rows[at].cdr
-            edits = {"same": rows[at], "value": cons(code, value+1), "value type": cons(code, float(value)),
-                     "code": cons(92, value), "code type": cons(float(code), value)}
-            for name, row in edits.items():
-                other = [*rows[:at], row, *rows[at+1:]]
-                frame = {Sym("tm-a"): other, Sym("tm-b"): rows, Sym("*r19c-io-cache*"): None,
-                         Sym("tm-types-b"): [d.g["type"](cells.cdr(r)) for r in rows]}
-                d.vm.frames.append(frame)
-                answers = []
-                try:
-                    with patch.dict(d.g, d.timed):
-                        for fn in ("c3d-tm-current", "c3d-tm-candidate"):
-                            try:
-                                answers.append(bool(d.call(fn)))
-                            except ValueError:
-                                answers.append(False)
-                finally:
-                    d.vm.frames.remove(frame)
-                self.assertEqual(answers, [name == "same"]*2, name)
+            edits = {"same": (at, rows[at]), "value": (at, cons(code, value+1)),
+                     "integer as real": (at, cons(code, float(value))),
+                     "tag as real": (at-1, cons(90, float(rows[at-1].cdr))),
+                     "first real as integer": (whole[0], cons(40, 0)), "last real as integer": (whole[-1], cons(40, 0)),
+                     "real value": (reals[-1], cons(40, rows[reals[-1]].cdr+.5)),
+                     "code": (at, cons(92, value)), "code as real": (at, cons(float(code), value))}
+            for mode, eq in (("values", same_object), ("numbers", boxed(str)), ("integers", boxed(str, float))):
+                for name, (i, row) in edits.items():
+                    live, frame = [*rows[:i], row, *rows[i+1:]], {}
+                    d.vm.frames.append(frame)
+                    try:
+                        with patch.dict(d.g, {**d.timed, "eq": eq}):
+                            frame.update({Sym("tm-a"): live, Sym("tm-b"): rows, Sym("*r19c-io-cache*"): None})
+                            frame[Sym("tm-codes-b")] = [cells.lisp.car(r) for r in rows]
+                            values = frame[Sym("tm-values-b")] = [cells.cdr(r) for r in rows]
+                            numbers = frame[Sym("tm-numbers-b")] = [v for v in values if type(v) in (int, float)]
+                            frame[Sym("tm-mask")] = [TRUE if type(v) is int else None for v in numbers]
+                            frame[Sym("tm-reals")] = [rows[i] for i in reals]
+                            frame[Sym("tm-mode")] = d.call("c3d-tm-choose")
+                            self.assertEqual(frame[Sym("tm-mode")], mode)
+                            answers = [bool(d.call(fn)) for fn in ("c3d-tm-current", "c3d-tm-new")]
+                    finally:
+                        d.vm.frames.remove(frame)
+                    self.assertEqual(answers, [name == "same"]*2, (mode, name))
+        self.on(play)
+
+    def test_no_method_is_chosen_when_eq_cannot_tell_integers(self):
+        def play(d):
+            for eq in (boxed(int), lambda a, b: TRUE if a == b else None):
+                text = d.timing(eq=eq)
+                self.assertIn("eq 정수=NO", text)
+                self.assertIn("방법=NIL", text)
+                self.assertRegex(self.rows(text)["NEW"], "1차 NIL / 2차 NIL")
         self.on(play)
 
 

@@ -5,9 +5,9 @@ AutoCAD 2022 x64에서 동작하는 기구 운동·간섭 검사 시험판이다
 
 ## 현재 상태
 
-- 최신 배포 후보는 `1.86.2-COLLISION-R19F`다. R19D에서 확정 중 도면 재확인 17회 가운데 7회를 생략하고 저장 직후의 재부호화를 없앴다. 모의 도면 검사만 마쳤다. **AutoCAD 2022에서는 아직 실행하지 않았다.**
+- 최신 배포 후보는 `1.86.2-COLLISION-R19F`다. R19D에서 확정 중 도면 재확인 17회 가운데 7회를 생략하고 저장 직후의 재부호화를 없앴다. AutoCAD 2022에서 [정상 확정 1건](reference/R19F_measurements.csv)을 확인했다. 확정 2,813 ms, 평균 시도 23.0 ms다.
 - R19E는 같은 내용에 느린 형식 검사가 더해진 판이다. AutoCAD 2022에서 [확정 10,985 ms](reference/R19E_measurements.csv)로 R19D보다 느려 폐기했다. 이 판에서 사용자가 `U`·`REDO`의 정상 동작을 확인했다.
-- R19D는 AutoCAD 2022에서 [정상 확정 1건](reference/R19D_measurements.csv)을 확인했다. 확정 4,860 ms, 평균 시도 27.5 ms다. 재개방, Esc, 롤러, 다른 기구는 어느 판에서도 미확인이다.
+- R19D는 AutoCAD 2022에서 [정상 확정 1건](reference/R19D_measurements.csv)을 확인했다. 확정 4,860 ms, 평균 시도 27.5 ms다. 재개방, Esc, 롤러, 다른 기구는 R19F를 포함해 어느 판에서도 미확인이다.
 - 비교 기준은 `1.86.2-COLLISION-R19B`다. [기준 ZIP](reference/C3DMOVE_R19B.zip)과 [실기 측정 3건](reference/R19B_measurements.csv)을 보존한다. R19C 실기는 [정상 확정 2건](reference/R19C_measurements.csv)뿐이다.
 - 남은 최적화 후보와 먼저 정할 점은 HANDOFF 0절의 `R19E와 R19F 진행 상태`에 있다.
 - **내장 함수의 비용은 모의 도면에서 알 수 없다.** 긴 목록에 쓰는 새 내장 함수나 호출 방식은 AutoCAD 2022에서 먼저 재고 넣는다. R19E가 이 순서를 지키지 않아 느려졌다. 측정은 읽기 전용 명령 `C3DTIMING`([samples/C3D_Timing_L27.lsp](samples/C3D_Timing_L27.lsp))에 항목을 더해 한다. 결과 읽는 법은 [COLLISION_TESTS.md](COLLISION_TESTS.md#확정-비용-측정-c3dtiming)에 있다.
