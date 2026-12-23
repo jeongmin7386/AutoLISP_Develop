@@ -521,13 +521,29 @@ AutoCAD 2022에서 R19D로 더 확인할 항목이다.
 
 ## R19G 확정 가속
 
-**AutoCAD 2022 실기 기록은 아직 없다.** 비교 기준은 아래 R19F의 확정 2,813 ms다. 측정값으로 계산한 R19G의 예상은 약 1.2초다.
+AutoCAD 2022 실기 기록이다([R19G](reference/R19G_measurements.csv), [R19F](reference/R19F_measurements.csv)). 같은 도면, 마우스 입력, 누적각 +113.731°와 +112.130°다. 각 1회다.
 
-AutoCAD 2022에서 확인할 항목이다.
+| 항목 (ms) | R19F | R19G |
+|---|---:|---:|
+| 확정 전체 `COMMIT-TOTAL` | 2,813 | **1,203** |
+| 도면 반영 `COMMIT-TRANSACT` | 2,360 | 891 |
+| 원본·자세 검사 `COMMIT-VERIFY` | 250 | 203 |
+| 간섭·형상 검사 `COMMIT-COLLISION` | 203 | 109 |
+| `COMPARE` 38회 | 1,577 | 374 |
+| `PACK` 1회 | 515 | 31 |
+| `LEDGER-WRITE` 1회 | 516 | 313 |
+| `GUARD` 10회 | 1,562 | 749 |
+| `ALL-BODIES` 10회 | 374 | 389 |
+| `LEDGER-READ` 14회 | 189 | 172 |
+| `DECODE` 1회 | 62 | 63 |
 
-- `COMMIT-IO`에서 정상 확정 1회의 `GUARD` 10회, `GUARD-SAME` 7회, `COMPARE` 38회, `RECORD-TYPES` 2회인지 본다. `C3DEX19_FLAT`에서 `C3DPROFILEPREP` 뒤의 확정이면 `ENCODE-SAME`은 2회다.
-- `COMPARE`와 `PACK`의 시간을 R19F(1,577 ms, 515 ms)와 비교한다. 줄지 않았다면 이 두 값으로 원인을 찾는다.
-- 같은 도면을 R19F와 같은 누적각으로 3회 이상 확정하고 `COMMIT-TOTAL-MS`의 중앙값을 비교한다.
+- `DRAG_COMMITTED`, `COMMIT / PASS / PROFILE_SUPPORT`, `PROFILE_SINGLE_PUBLISH`, `GAP=0`, 미리보기 쓰기 0회로 정상 확정했다. 팔로워 높이 13.6623은 캠 윤곽을 따로 계산한 값과 일치한다. 접촉점 1.48087은 기록된 각도의 반올림 범위 안에서 일치한다.
+- `GUARD` 10회, `GUARD-SAME` 7회, `COMPARE` 38회, `RECORD-TYPES` 2회, `ENCODE-SAME` 2회로 설계와 같다. 줄어든 시간은 `COMPARE`와 `PACK`에서 나왔다. 도면을 읽는 시간은 그대로다.
+- 이동 1회 평균은 31.3 ms로 R19F의 23.0 ms보다 길다. 이동마다 도는 계산은 두 판이 같다(모의 도면에서 R19G가 바꾼 함수가 이동마다 불리지 않음을 확인). 차이 가운데 약 8 ms는 입력 DLL의 화면 표시(`MEAN-SHOW` 5.8 → 14.3), 약 4 ms는 자세 계산(`MEAN-PLAN` 10.5 → 14.3)이다. R19D와 R19E의 `MEAN-SHOW`는 12.1과 13.2였다. 56회와 65회의 짧은 구동을 한 번씩 잰 값이라 원인은 정하지 않는다.
+
+AutoCAD 2022에서 더 확인할 항목이다.
+
+- 같은 누적각으로 3회 이상 확정하고 `COMMIT-TOTAL-MS`의 중앙값을 적는다.
 - 확정 직후 다시 `CMOVE`로 구동하고 확정한다. 두 번째 확정은 R19G가 저장한 기록에서 시작한다. 확정 후 `U`와 `REDO`도 다시 본다.
 - 저장 후 재개방, Esc, 무이동 확정, 롤러 모델, 다른 기구의 확정을 확인한다. R19C 이후 아직 실기로 확인하지 못한 항목이다.
 

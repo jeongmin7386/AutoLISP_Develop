@@ -5,8 +5,8 @@ AutoCAD 2022 x64에서 동작하는 기구 운동·간섭 검사 시험판이다
 
 ## 현재 상태
 
-- 최신 배포 후보는 `1.86.2-COLLISION-R19G`다. R19F에서 저장 기록의 정수·실수 형식 확인을 새 기록마다 한 번으로 줄이고, 변하지 않은 솔리드 정의의 부호화를 다시 쓴다. **AutoCAD 2022 실기 기록이 아직 없다.**
-- 실기로 확인한 최신 판은 `1.86.2-COLLISION-R19F`다. R19D에서 확정 중 도면 재확인 17회 가운데 7회를 생략하고 저장 직후의 재부호화를 없앴다. AutoCAD 2022에서 [정상 확정 1건](reference/R19F_measurements.csv)을 확인했다. 확정 2,813 ms, 평균 시도 23.0 ms다.
+- 최신 배포 후보는 `1.86.2-COLLISION-R19G`다. R19F에서 저장 기록의 정수·실수 형식 확인을 새 기록마다 한 번으로 줄이고, 변하지 않은 솔리드 정의의 부호화를 다시 쓴다. AutoCAD 2022에서 [정상 확정 1건](reference/R19G_measurements.csv)을 확인했다. 확정 1,203 ms, 평균 시도 31.3 ms다.
+- R19F는 R19D에서 확정 중 도면 재확인 17회 가운데 7회를 생략하고 저장 직후의 재부호화를 없앴다. AutoCAD 2022에서 [정상 확정 1건](reference/R19F_measurements.csv)을 확인했다. 확정 2,813 ms, 평균 시도 23.0 ms다.
 - R19E는 같은 내용에 느린 형식 검사가 더해진 판이다. AutoCAD 2022에서 [확정 10,985 ms](reference/R19E_measurements.csv)로 R19D보다 느려 폐기했다. 이 판에서 사용자가 `U`·`REDO`의 정상 동작을 확인했다.
 - R19D는 AutoCAD 2022에서 [정상 확정 1건](reference/R19D_measurements.csv)을 확인했다. 확정 4,860 ms, 평균 시도 27.5 ms다. 재개방, Esc, 롤러, 다른 기구는 R19F와 R19G를 포함해 어느 판에서도 미확인이다.
 - 비교 기준은 `1.86.2-COLLISION-R19B`다. [기준 ZIP](reference/C3DMOVE_R19B.zip)과 [실기 측정 3건](reference/R19B_measurements.csv)을 보존한다. R19C 실기는 [정상 확정 2건](reference/R19C_measurements.csv)뿐이다.
