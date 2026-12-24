@@ -2,6 +2,19 @@
 
 새 도면의 기본 설정은 **Off**다. 모형 공간에서 `C3DCOLLISION`을 실행해 검사 방식을 고른 뒤 `CMOVE`로 이동한다.
 
+## AutoCAD 2022용 L27 R19L 첫 시작 단축
+
+[360면 평판](samples/C3DEX19_FLAT.dxf) · [레버](samples/C3DEX15_LEVER.dxf) · [원형 캠](samples/C3DEX16_CAM.dxf) · [설치 및 비교 절차](samples/JOG_2022_R19L.txt)
+
+1. R19L ZIP을 새 폴더에 풀고 AutoCAD를 재시작한다. `OPEN`으로 `C3DEX19_FLAT.dxf`를 연다.
+2. `APPLOAD`에서 `C3D_Load_1_86_2_L27_R19L.lsp`를 고른다. DLL은 이전과 같은 입력 25, 충돌 13이다.
+3. `C3DPROFILEPREP`으로 준비한다. `CMOVE`로 하늘색 캠을 돌려 Enter로 확정하고 `C3DRESULT`에서 `START-TOTAL-MS`를 적는다.
+4. `CMOVE`로 한 번 더 확정한 뒤 `U`로 되돌리고 `REDO`로 다시 적용한다. 이어서 `CMOVE`를 실행하고 `C3DRESULT`에서 `START-RECONCILE-MS`를 적는다.
+
+R19L은 `CMOVE`의 시작 가운데 두 경우만 줄인다. 준비 명령 바로 다음의 첫 `CMOVE`와 `U`·`REDO` 바로 다음의 첫 `CMOVE`다. 이때 저장 기록을 푼 값을 다시 저장 형식으로 만들어 원래 기록과 비교하던 계산을, 푸는 동안 형식을 확인하는 방법으로 바꿨다. 거부하는 기록과 이유, 저장 기록을 읽는 횟수는 R19K와 같다. 다른 시작, 이동, 확정, 취소도 R19K와 같다. **AutoCAD 2022 실기는 아직 없다.** 360면 평판의 첫 시작은 1.2초(R19K 실기)에서 약 0.75초로, `U` 다음은 약 6초에서 약 2초로 줄 것으로 추정한다. [바뀐 계산과 유지한 검사](MOTION_PLAN.md#r19l-첫-시작의-부호화-생략)와 [실기 확인 항목](COLLISION_TESTS.md#r19l-첫-시작-단축)을 참조한다.
+
+배포본은 `.build/out/`에 DLL 두 개가 있는 상태에서 `python3 -B build_profile_first.py`로 조립한다.
+
 ## AutoCAD 2022용 L27 R19K 모든 기구의 확정 단축
 
 [레버](samples/C3DEX15_LEVER.dxf) · [원형 캠](samples/C3DEX16_CAM.dxf) · [360면 평판](samples/C3DEX19_FLAT.dxf) · [설치 및 비교 절차](samples/JOG_2022_R19K.txt)
