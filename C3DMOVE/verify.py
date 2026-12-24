@@ -82,6 +82,8 @@ if __name__ == "__main__":
                "test_profile_click_regression", "test_profile_click_package",
                "test_profile_cancel", "test_profile_cancel_drawing",
                "test_profile_cancel_regression", "test_profile_cancel_package",
+               "test_profile_every", "test_profile_every_commit", "test_profile_every_drawing",
+               "test_profile_every_profile", "test_profile_every_regression", "test_profile_every_package",
                "test_timing")]
     if any(suite.countTestCases() == 0 for suite in suites):
         raise SystemExit("An expected algorithm test module is empty")

@@ -2,6 +2,22 @@
 
 새 도면의 기본 설정은 **Off**다. 모형 공간에서 `C3DCOLLISION`을 실행해 검사 방식을 고른 뒤 `CMOVE`로 이동한다.
 
+## AutoCAD 2022용 L27 R19K 모든 기구의 확정 단축
+
+[레버](samples/C3DEX15_LEVER.dxf) · [원형 캠](samples/C3DEX16_CAM.dxf) · [360면 평판](samples/C3DEX19_FLAT.dxf) · [설치 및 비교 절차](samples/JOG_2022_R19K.txt)
+
+1. R19K ZIP을 새 폴더에 풀고 AutoCAD를 재시작한다. `OPEN`으로 `C3DEX15_LEVER.dxf`를 연다.
+2. `APPLOAD`에서 `C3D_Load_1_86_2_L27_R19K.lsp`를 고른다. DLL은 이전과 같은 입력 25, 충돌 13이다.
+3. `C3DLEVERPREP`을 실행한다. `CMOVE`에서 하늘색 A의 오른쪽 끝을 잡고 반시계 방향으로 돌린다.
+4. Enter로 확정하고 `C3DRESULT`에서 `COMMIT-PATH`가 `SINGLE_PUBLISH`인지 본다. `COMMIT-TOTAL-MS`, `CLICK-TOTAL-MS`, `LEDGER-ROWS`를 적는다.
+5. `C3DEX16_CAM.dxf`는 `C3DCAMPREP`, `C3DEX19_FLAT.dxf`는 `C3DPROFILEPREP`으로 준비해 같은 방법으로 잰다.
+
+R19J까지 확정을 빠르게 한 것은 비원형 캠뿐이었다. R19K는 슬라이더, 밀기, 경사면, 회전, 레버, 원형 캠, 스프링, 메이트로 이은 조립체도 같은 방법으로 확정한다. 저장 기록은 두 번 대신 한 번 쓰고, 도면 비교는 빠른 방식을 쓴다. 원본, 메이트, 형상, 간섭 검사와 실패했을 때의 복구는 그대로다. `CMOVE` 시작(R19H), 클릭 직후(R19I), Esc 뒤(R19J)의 단축을 모두 포함한다. **AutoCAD 2022 실기는 아직 없다.** 모의 도면과 자동 검사만 통과했다. [바뀐 계산과 유지한 검사](MOTION_PLAN.md#r19k-모든-기구의-단일-확정)와 [실기 확인 항목](COLLISION_TESTS.md#r19k-모든-기구의-확정-단축)을 참조한다.
+
+저장한 도면을 다시 열어 이어서 구동하려면 `APPLOAD` 뒤에 `C3DGSESSION`으로 세션을 먼저 복원한다. 이전 시험 안내에는 이 단계가 빠져 있었다. [전체 순서](COLLISION_TESTS.md#저장한-도면을-다시-여는-순서)를 따른다.
+
+배포본은 `.build/out/`에 DLL 두 개가 있는 상태에서 `python3 -B build_profile_every.py`로 조립한다.
+
 ## AutoCAD 2022용 L27 R19J 취소 대기 단축
 
 [360면 평판](samples/C3DEX19_FLAT.dxf) · [360면 롤러](samples/C3DEX19B_ROLLER.dxf) · [90면 평판](samples/C3DEX19C_LIGHT.dxf) · [90면 롤러](samples/C3DEX19D_ROLLER_LIGHT.dxf) · [설치 및 비교 절차](samples/JOG_2022_R19J.txt)

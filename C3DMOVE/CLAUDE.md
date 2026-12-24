@@ -1,17 +1,18 @@
 # C3DMOVE · Claude Code 작업 안내
 
 AutoCAD 2022 x64에서 동작하는 기구 운동·간섭 검사 시험판이다. 사용자와 한국어로 소통한다.
-**이어서 개발하기 전에 [HANDOFF_R19C.md](HANDOFF_R19C.md)를 읽는다.** 특히 확정 실패와 Undo 처리 조건, 0절의 R19C~R19J 진행 상태를 확인한다.
+**이어서 개발하기 전에 [HANDOFF_R19C.md](HANDOFF_R19C.md)를 읽는다.** 특히 확정 실패와 Undo 처리 조건, 0절의 R19C~R19K 진행 상태를 확인한다.
 
 ## 현재 상태
 
-- 최신 배포 후보는 `1.86.2-COLLISION-R19J`다. Esc나 거부 뒤에 도면이 그대로인지 보는 확인을 확정과 같은 빠른 비교로 바꿨다. 읽기와 형식 확인은 줄이지 않았다. 확정 클릭 직후와 시점 회전 뒤의 재확인을 바꾼 R19I, `CMOVE` 시작부터 첫 이동까지의 비교와 부호화를 줄인 R19H를 포함한다. **R19H, R19I, R19J는 AutoCAD 2022 실기 기록이 아직 없다.**
+- 최신 배포 후보는 `1.86.2-COLLISION-R19K`다. 비원형 캠에만 쓰던 단일 확정(`c3d-r19c-commit`)과 빠른 비교를 모든 기구의 확정에 적용했다. `CMOVE` 시작을 줄인 R19H, 확정 클릭 직후와 시점 회전 뒤의 재확인을 바꾼 R19I, Esc나 거부 뒤의 확인을 바꾼 R19J를 포함한다. **R19H~R19K는 AutoCAD 2022 실기 기록이 아직 없다.**
 - 실기로 확인한 최신 판은 `1.86.2-COLLISION-R19G`다. R19F에서 저장 기록의 정수·실수 형식 확인을 새 기록마다 한 번으로 줄이고, 변하지 않은 솔리드 정의의 부호화를 다시 쓴다. AutoCAD 2022에서 [정상 확정 1건](reference/R19G_measurements.csv)을 확인했다. 확정 1,203 ms, 평균 시도 31.3 ms다.
 - R19F는 R19D에서 확정 중 도면 재확인 17회 가운데 7회를 생략하고 저장 직후의 재부호화를 없앴다. AutoCAD 2022에서 [정상 확정 1건](reference/R19F_measurements.csv)을 확인했다. 확정 2,813 ms, 평균 시도 23.0 ms다.
 - R19E는 같은 내용에 느린 형식 검사가 더해진 판이다. AutoCAD 2022에서 [확정 10,985 ms](reference/R19E_measurements.csv)로 R19D보다 느려 폐기했다. 이 판에서 사용자가 `U`·`REDO`의 정상 동작을 확인했다.
-- R19D는 AutoCAD 2022에서 [정상 확정 1건](reference/R19D_measurements.csv)을 확인했다. 확정 4,860 ms, 평균 시도 27.5 ms다. 재개방, Esc, 롤러, 다른 기구는 R19F~R19J를 포함해 어느 판에서도 미확인이다.
+- R19D는 AutoCAD 2022에서 [정상 확정 1건](reference/R19D_measurements.csv)을 확인했다. 확정 4,860 ms, 평균 시도 27.5 ms다. 재개방, Esc, 롤러, 다른 기구는 R19F~R19K를 포함해 어느 판에서도 미확인이다.
 - 비교 기준은 `1.86.2-COLLISION-R19B`다. [기준 ZIP](reference/C3DMOVE_R19B.zip)과 [실기 측정 3건](reference/R19B_measurements.csv)을 보존한다. R19C 실기는 [정상 확정 2건](reference/R19C_measurements.csv)뿐이다.
-- 남은 최적화 후보와 먼저 정할 점은 HANDOFF 0절의 `R19J 진행 상태`부터 `R19G 진행 상태`까지에 있다.
+- 남은 최적화 후보와 먼저 정할 점은 HANDOFF 0절의 `R19K 진행 상태`부터 `R19G 진행 상태`까지에 있다.
+- 저장한 도면을 다시 열면 `APPLOAD` 뒤에 `C3DGSESSION`(Restore)부터 실행해야 `CMOVE`가 이어진다. 간섭 검사와 밀기 설정도 다시 켠다. R19C~R19J의 시험 안내에는 이 단계가 빠져 있다. [올바른 순서](COLLISION_TESTS.md#저장한-도면을-다시-여는-순서)를 안내한다.
 - **내장 함수의 비용은 모의 도면에서 알 수 없다.** 긴 목록에 쓰는 새 내장 함수나 호출 방식은 AutoCAD 2022에서 먼저 재고 넣는다. R19E가 이 순서를 지키지 않아 느려졌다. 측정은 읽기 전용 명령 `C3DTIMING`([samples/C3D_Timing_L27.lsp](samples/C3D_Timing_L27.lsp))에 항목을 더해 한다. 결과 읽는 법은 [COLLISION_TESTS.md](COLLISION_TESTS.md#확정-비용-측정-c3dtiming)에 있다.
 - 예제 파일 이름의 19C(90면 평판), 19D(90면 롤러)는 빌드 버전과 관계가 없다. 빌드 버전은 `C3DRESULT`의 `PRODUCT`로 확인한다.
 - 원래 Git의 마지막 커밋 `2039960`은 L24다. 이후 변경에는 Git 미등록 파일이 많다. 인계 ZIP은 작업 폴더 사본이며 Git 이력은 포함하지 않는다. 초기화·정리로 작업 파일을 잃지 않도록 한다.
@@ -20,9 +21,9 @@ AutoCAD 2022 x64에서 동작하는 기구 운동·간섭 검사 시험판이다
 
 1. 이 파일과 `build_profile_perf.py`가 함께 있는 폴더에서 작업한다. Windows에서는 Python 3.12와 `python -B`를 권장한다. Linux에서는 `python3 -B`를 쓸 수 있다.
 2. `release/*.lsp`는 바이트 단위로 고정된 L24 빌드 입력이다. 수정은 `src/`와 버전별 `*_patch.py`, `build_*.py`에서 한다. 조립된 코어와 로더는 빌드 결과물이다.
-3. R19B는 `build_profile_perf.py`, R19C는 `build_profile_fast.py`, R19D는 `build_profile_quick.py`, R19F는 `build_profile_steady.py`, R19G는 `build_profile_once.py`, R19H는 `build_profile_start.py`, R19I는 `build_profile_click.py`, R19J는 `build_profile_cancel.py`다(R19E는 폐기했고 Git 이력에만 있다). `build.py` 단독 실행은 초기 L27용이다. 빌드 스크립트는 부모 폴더에도 결과물을 쓴다.
+3. R19B는 `build_profile_perf.py`, R19C는 `build_profile_fast.py`, R19D는 `build_profile_quick.py`, R19F는 `build_profile_steady.py`, R19G는 `build_profile_once.py`, R19H는 `build_profile_start.py`, R19I는 `build_profile_click.py`, R19J는 `build_profile_cancel.py`, R19K는 `build_profile_every.py`다(R19E는 폐기했고 Git 이력에만 있다). `build.py` 단독 실행은 초기 L27용이다. 빌드 스크립트는 부모 폴더에도 결과물을 쓴다.
 4. 입력은 Jog 25, 충돌은 Collision 13이다. DLL 재사용 시 입력 응답 `C3D_JOG_25 / ACAD2022 / L27-R19`를 유지한다. 같은 폴더의 코어 자동 로드 및 버전·크기·함수 검증을 보존한다.
-5. 우선 아래 명령으로 R19B 기준과 R19C, R19D, R19F, R19G, R19H, R19I, R19J를 확인한다. 전체 회귀는 `verify.py`이며 R19J까지 포함한다. 새 테스트 모듈은 이 파일의 목록에 추가한다.
+5. 우선 아래 명령으로 R19B 기준과 R19C, R19D, R19F, R19G, R19H, R19I, R19J, R19K를 확인한다. 전체 회귀는 `verify.py`이며 R19K까지 포함한다. 새 테스트 모듈은 이 파일의 목록에 추가한다.
 
 ```sh
 python -B -c "from verify import verify_release; verify_release()"
@@ -35,10 +36,11 @@ python -B -m unittest discover -s headless -p "test_profile_once*.py" -v
 python -B -m unittest discover -s headless -p "test_profile_start*.py" -v
 python -B -m unittest discover -s headless -p "test_profile_click*.py" -v
 python -B -m unittest discover -s headless -p "test_profile_cancel*.py" -v
+python -B -m unittest discover -s headless -p "test_profile_every*.py" -v
 ```
 
 ## 지켜야 할 동작
 
 - 마우스·좌우 키, Shift 저속, Ctrl 미세 조정, Shift+휠 버튼 시점 회전, 가려짐과 모서리 표시를 유지한다. Enter·좌클릭은 마지막으로 표시된 허용 자세 확정, Esc는 이번 구동 시작 자세 복귀다.
-- 미리보기에서 엔티티와 저장 기록을 쓰지 않는다. 확정 시 원본과 실제 형상·메이트·간섭을 새로 검증한다. 도면 전체 재확인을 생략하는 자리는 사용자가 승인한 7곳(`steady_patch.py`의 `PLACES`)뿐이다. 직전 재확인 뒤에 외부 호출이 없을 때만 생략한다. 자리를 늘리려면 사용자에게 먼저 묻는다. 저장 기록의 코드와 값은 읽을 때마다 전부 비교한다. 정수·실수 형식은 사용자 승인에 따라 두 곳에서만 줄인다. 확정에서는 새 기록마다 한 번(처음 읽은 기록, 새로 저장한 기록), `CMOVE` 시작 구간에서는 처음 읽은 기록에서 한 번 확인한다. 이 예외를 솔리드 비교, 클릭 직후와 시점 회전 뒤의 재확인, 시작 실패나 취소 뒤의 확인, 복구, 그 밖의 비교로 넓히려면 사용자에게 먼저 묻는다. 변경 감지나 복구 불확실성을 성공으로 보고하지 않는다.
+- 미리보기에서 엔티티와 저장 기록을 쓰지 않는다. 확정 시 원본과 실제 형상·메이트·간섭을 새로 검증한다. 도면 전체 재확인을 생략하는 자리는 사용자가 승인한 7곳(`steady_patch.py`의 `PLACES`)뿐이다. 직전 재확인 뒤에 외부 호출이 없을 때만 생략한다. R19K부터 이 7곳과 아래의 확정 때 형식 확인은 모든 기구의 확정에 같은 코드 위치로 적용된다. 자리를 늘리려면 사용자에게 먼저 묻는다. 저장 기록의 코드와 값은 읽을 때마다 전부 비교한다. 정수·실수 형식은 사용자 승인에 따라 두 곳에서만 줄인다. 확정에서는 새 기록마다 한 번(처음 읽은 기록, 새로 저장한 기록), `CMOVE` 시작 구간에서는 처음 읽은 기록에서 한 번 확인한다. 이 예외를 솔리드 비교, 클릭 직후와 시점 회전 뒤의 재확인, 시작 실패나 취소 뒤의 확인, 복구, 그 밖의 비교로 넓히려면 사용자에게 먼저 묻는다. 변경 감지나 복구 불확실성을 성공으로 보고하지 않는다.
 - 성능은 동일 모델·조건의 `COMMIT-TOTAL-MS`와 `MEAN-FRAME-MS`로 비교한다. 실기, 모의 테스트, 계획을 구분한다. 배포 시 로더·코어·DLL·예제·한국어 시험 안내를 함께 제공한다.

@@ -3,9 +3,13 @@
     python -B headless/check_mechanisms.py [test module ...]
 
 Each mechanism is tested in verify.py on the release that introduced it. Pose
-and mate arithmetic is shared, so this repeats those cases, unchanged, on R19J.
+and mate arithmetic is shared, so this repeats those cases, unchanged, on R19K.
 Modules that also assert the product name or the native readiness of their own
 release cannot pass on any later core and are not listed.
+
+The *_commit modules call STEP and FINISH. Both are still in the core, but CMOVE
+confirms in one transaction since R19K. test_profile_every_commit.py repeats the
+same cases on that route, and verify.py runs it.
 """
 from pathlib import Path
 import re
@@ -16,7 +20,7 @@ ROOT = Path(__file__).resolve().parent
 sys.path[:0] = [str(ROOT.parent), str(ROOT)]
 
 import support
-from oncancel import cancel_core
+from onevery import every_core
 
 CASES = ("solver pose_ik closest collision_geometry alerts alert_geometry cancel_recovery "
          "slider_intent arrow_loop bisect_demo boundary boundary_loop outline_motion push_loop "
@@ -46,7 +50,7 @@ class NativeNames(dict):
 
 
 def current_core():
-    vm = cancel_core()
+    vm = every_core()
     if not isinstance(vm.globals, NativeNames):
         vm.globals = vm.frames[0] = NativeNames(vm.globals)
         # A round or box body has no prism. This proof is newer than those hosts.
@@ -58,7 +62,7 @@ def main():
     for name in dir(support):
         if name == "core" or name.endswith("_core"):
             setattr(support, name, current_core)
-    # Drop the modules that oncancel.py imported before the replacement.
+    # Drop the modules that onevery.py imported before the replacement.
     for name in [m for m in sys.modules if m.startswith("test_")]:
         del sys.modules[name]
     names = sys.argv[1:] or ["test_" + case for case in CASES]
