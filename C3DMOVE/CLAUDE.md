@@ -5,11 +5,12 @@ AutoCAD 2022 x64에서 동작하는 기구 운동·간섭 검사 시험판이다
 
 ## 현재 상태
 
-- 최신 배포 후보는 `1.86.2-COLLISION-R19K`다. 비원형 캠에만 쓰던 단일 확정(`c3d-r19c-commit`)과 빠른 비교를 모든 기구의 확정에 적용했다. `CMOVE` 시작을 줄인 R19H, 확정 클릭 직후와 시점 회전 뒤의 재확인을 바꾼 R19I, Esc나 거부 뒤의 확인을 바꾼 R19J를 포함한다. **R19H~R19K는 AutoCAD 2022 실기 기록이 아직 없다.**
-- 실기로 확인한 최신 판은 `1.86.2-COLLISION-R19G`다. R19F에서 저장 기록의 정수·실수 형식 확인을 새 기록마다 한 번으로 줄이고, 변하지 않은 솔리드 정의의 부호화를 다시 쓴다. AutoCAD 2022에서 [정상 확정 1건](reference/R19G_measurements.csv)을 확인했다. 확정 1,203 ms, 평균 시도 31.3 ms다.
+- 최신 배포 후보는 `1.86.2-COLLISION-R19K`다. 비원형 캠에만 쓰던 단일 확정(`c3d-r19c-commit`)과 빠른 비교를 모든 기구의 확정에 적용했다. `CMOVE` 시작을 줄인 R19H, 확정 클릭 직후와 시점 회전 뒤의 재확인을 바꾼 R19I, Esc나 거부 뒤의 확인을 바꾼 R19J를 포함한다. AutoCAD 2022에서 [정상 확정 3건](reference/R19K_measurements.csv)을 확인했다. 확정은 예제 15 레버 312 ms, 예제 16 원형 캠 219 ms, 예제 19 360면 평판 1,141 ms다.
+- R19G는 R19F에서 저장 기록의 정수·실수 형식 확인을 새 기록마다 한 번으로 줄이고, 변하지 않은 솔리드 정의의 부호화를 다시 쓴다. AutoCAD 2022에서 [정상 확정 1건](reference/R19G_measurements.csv)을 확인했다. 확정 1,203 ms, 평균 시도 31.3 ms다.
 - R19F는 R19D에서 확정 중 도면 재확인 17회 가운데 7회를 생략하고 저장 직후의 재부호화를 없앴다. AutoCAD 2022에서 [정상 확정 1건](reference/R19F_measurements.csv)을 확인했다. 확정 2,813 ms, 평균 시도 23.0 ms다.
 - R19E는 같은 내용에 느린 형식 검사가 더해진 판이다. AutoCAD 2022에서 [확정 10,985 ms](reference/R19E_measurements.csv)로 R19D보다 느려 폐기했다. 이 판에서 사용자가 `U`·`REDO`의 정상 동작을 확인했다.
-- R19D는 AutoCAD 2022에서 [정상 확정 1건](reference/R19D_measurements.csv)을 확인했다. 확정 4,860 ms, 평균 시도 27.5 ms다. 재개방, Esc, 롤러, 다른 기구는 R19F~R19K를 포함해 어느 판에서도 미확인이다.
+- R19D는 AutoCAD 2022에서 [정상 확정 1건](reference/R19D_measurements.csv)을 확인했다. 확정 4,860 ms, 평균 시도 27.5 ms다.
+- **R19C 이후 실기로 확인하지 않은 것** · Esc, 저장 후 재개방, 움직이지 않은 확정, 이동 중 시점 회전, 롤러 모델과 90면 모델, 레버와 원형 캠을 뺀 다른 기구다. `U`·`REDO`는 R19E의 비원형 캠에서만 확인했다. R19K는 다른 기구가 도면에 쓰는 횟수를 바꿨으므로 `U`·`REDO`를 다시 본다.
 - 비교 기준은 `1.86.2-COLLISION-R19B`다. [기준 ZIP](reference/C3DMOVE_R19B.zip)과 [실기 측정 3건](reference/R19B_measurements.csv)을 보존한다. R19C 실기는 [정상 확정 2건](reference/R19C_measurements.csv)뿐이다.
 - 남은 최적화 후보와 먼저 정할 점은 HANDOFF 0절의 `R19K 진행 상태`부터 `R19G 진행 상태`까지에 있다.
 - 저장한 도면을 다시 열면 `APPLOAD` 뒤에 `C3DGSESSION`(Restore)부터 실행해야 `CMOVE`가 이어진다. 간섭 검사와 밀기 설정도 다시 켠다. R19C~R19J의 시험 안내에는 이 단계가 빠져 있다. [올바른 순서](COLLISION_TESTS.md#저장한-도면을-다시-여는-순서)를 안내한다.
