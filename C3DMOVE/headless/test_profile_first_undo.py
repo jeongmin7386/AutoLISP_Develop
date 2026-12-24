@@ -32,7 +32,12 @@ def kept(case):
 def native(case, drawing, command="U"):
     """One command of AutoCAD: the reactor is told first, then the drawing goes back or forth."""
     case.g.setdefault("vl-string-left-trim", lambda characters, text: text.lstrip(characters))
+    # The reactor hands a lambda expression over, which the drawing of the profile cam does not take.
+    plain = case.g["vl-catch-all-apply"]
+    case.g["vl-catch-all-apply"] = lambda fn, args: (
+        plain(fn, args) if isinstance(fn, str) else case.vm._run(fn[1] or [], fn[2:], args or []))
     case.call("c3d-sync-command-start", "reactor", [command])
+    case.g["vl-catch-all-apply"] = plain
     marked = case.field(case.g["*c3d-sync*"], "blocked")
     if marked != BLOCKED:
         raise AssertionError(f"the session is not marked: {marked}")
@@ -310,6 +315,109 @@ class InterruptedTests(mechanisms.MechanismCase):
             self.assertEqual(again[0], "DRAG_COMMITTED")
 
 
+class EscapeTests(mechanisms.MechanismCase):
+    """AutoCAD breaks off a call by itself after C3D has already read the Esc.
+
+    The first Esc of a drag on R19L in AutoCAD 2022 (reference/R19L_measurements.csv)
+    ended like that: C3DRESULT had the values of the cancel but none of the start.
+    Here the break comes at each call from the Esc to the end of the command. The
+    check of the drawing counts as one call; test_profile_cancel_drawing.py breaks
+    off the calls inside it. RUN_ALL=1 tries every call, otherwise every 40th.
+    """
+    BREAK, PARTS = "기능을 취소함", 8
+
+    def escape(self, case, at=None):
+        """One CMOVE ended by Esc and broken off at the call AT: a number, or the first one inside a function."""
+        plain, count, stack, broken = Runtime._apply, None, [], []
+
+        def apply(vm, name, args):
+            nonlocal count
+            if not isinstance(name, (str, list)):
+                return plain(vm, name, args)
+            text = str(name) if isinstance(name, str) else "lambda"
+            if count is not None and "c3d-r19j-unwritten" not in stack:
+                count += 1
+                if not broken and (count == at or stack and stack[-1] == at):
+                    broken.append(stack[-1] if stack else "")
+                    raise ValueError(self.BREAK)
+            stack.append(text)
+            try:
+                answer = plain(vm, name, args)
+            finally:
+                stack.pop()
+            if text == "c3d_jog_poll_25" and answer[0] == "CANCEL":
+                count = 0
+            return answer
+
+        case.g["*c3d-ux-last*"] = None
+        with patch.object(Runtime, "_apply", apply):
+            try:
+                result = case.drag(*case.steps, end="ESC")
+            except ValueError as error:
+                self.assertEqual(str(error), self.BREAK)
+                result = None
+        return result, count, broken
+
+    def closed(self, case, drawing):
+        """No write, no open Undo group and no open input; the drawing is the one that U gave back."""
+        self.assertEqual((case.writes, case.actions), ([], []))
+        self.assertEqual((exact(case.record_rows()), dict(case.edited)), (exact(drawing[1]), drawing[0]))
+        self.assertFalse(case.g.get("*c3d-jm-token*") or case.g.get("*c3d-jm-pending-close*"))
+
+    def check(self, part, step):
+        def play(case):
+            mechanisms.opened(case)
+            drawing, found = kept(case), []
+            native(case, drawing)
+            _, calls, _ = self.escape(case)
+            for at in range(part, calls+1, step):
+                with self.subTest(call=at):
+                    native(case, drawing)
+                    result, _, broken = self.escape(case, at)
+                    self.assertEqual(len(broken), 1)
+                    self.closed(case, drawing)
+                    found.append((*case.told(result or [], "status", "recovery"), broken[0]))
+                    self.assertEqual(case.run_drag()[0], "DRAG_COMMITTED", "the next CMOVE")
+            return calls, found
+
+        calls, found = self.run_one("slider", play, NEW)
+        self.assertGreater(calls, 250)
+        for status, recovery, owner in found:
+            # Broken off after the result was ready, AutoCAD itself says that the command was cancelled.
+            self.assertIn(status, ("NO_APPLY", "CANCELLED", "RECOVERY_BLOCKED", None))
+            if status == "NO_APPLY":
+                self.assertEqual(recovery, [TRUE])
+            if status == "RECOVERY_BLOCKED":
+                self.assertEqual((recovery.car, recovery.cdr), (None, self.BREAK), owner)
+        return found
+
+    def test_every_40th_call(self):
+        self.assertEqual({x[0] for x in self.check(1, 40)}, {"NO_APPLY", "CANCELLED", None})
+
+    def test_the_answer_of_autocad(self):
+        """The break after the input is closed, where C3D writes down the times of the start."""
+        def play(case):
+            mechanisms.opened(case)
+            drawing, out = kept(case), []
+            for at in (None, "c3d-r19k-report"):
+                native(case, drawing)
+                result, _, _ = self.escape(case, at)
+                self.closed(case, drawing)
+                zero = case.field(result, "zero-frame-read")
+                out.append((*case.told(result, "status", "reason", "recovery", "geometry-recovery", "input-cleanup"),
+                            case.field(case.field(zero, "first"), "ok"), case.field(zero, "retried"),
+                            [x for x in case.performance(result) if x.startswith(("start", "reconcile", "cancel"))]))
+            return out
+
+        start = ["start-total-ms", "start-source-ms", "start-open-ms", "start-verify-ms", "start-io",
+                 "start-reconcile-ms", "reconcile-io"]
+        cancel = ["cancel-total-ms", "cancel-check-ms", "cancel-io"]
+        whole, broken = self.run_one("slider", play, NEW)
+        same = [TRUE], [TRUE], [TRUE], TRUE, None
+        self.assertEqual(whole, ("NO_APPLY", "JOG_INPUT_CANCEL: ['CANCEL', 'USER_CANCELLED']", *same, start + cancel))
+        self.assertEqual(broken, ("NO_APPLY", self.BREAK, *same, cancel))
+
+
 class SessionTests(mechanisms.MechanismCase):
     """U over C3DMATE. The ledger holds fewer mates than the session, which is restored from it."""
     def prepare(self, case):
@@ -495,6 +603,11 @@ for _source, _count in InterruptedTests.table():
             lambda self, source=_source, count=_count: self.check(source, count))
 
 
+for _part in range(1, EscapeTests.PARTS+1):
+    setattr(EscapeTests, f"test_every_call_{_part}",
+            lambda self, part=_part: self.check(part, self.PARTS))
+
+
 def load_tests(loader, tests, pattern):
     every = bool(os.environ.get("RUN_ALL"))
     suite = TestSuite([ChangeTests("test_the_numbers_of_readings")])
@@ -502,6 +615,8 @@ def load_tests(loader, tests, pattern):
         suite.addTests(loader.loadTestsFromTestCase(case))
     suite.addTests(InterruptedTests(f"test_{source}_{count}") for source, count in
                    (InterruptedTests.table() if every else InterruptedTests.SELECTED))
+    suite.addTests(EscapeTests(name) for name in ("test_the_answer_of_autocad", *(
+        [f"test_every_call_{part}" for part in range(1, EscapeTests.PARTS+1)] if every else ["test_every_40th_call"])))
     for case in (SameResultTests, WorkTests):
         suite.addTests(case("test_" + name) for name in (mechanisms.TABLE if every else case.SELECTED))
     suite.addTests(ChangeTests(steady._case(f"{source} {count}", kind))

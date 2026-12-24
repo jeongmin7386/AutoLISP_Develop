@@ -16,7 +16,7 @@ import test_profile_every_profile as every
 import test_profile_start_drawing as opening
 import test_profile_steady_drawing as steady
 from onfirst import OnFirstCore
-from test_profile_first_undo import NEW, OLD, Watch
+from test_profile_first_undo import NEW, OLD, Watch, kept, native
 
 
 class FirstDrawing(OnFirstCore, steady.Drawing):
@@ -196,11 +196,56 @@ class MechanismTests(mechanisms.MechanismCase):
                              (10, 4, None) if name in mechanisms.OFF else (11, 5, None))
 
 
+class UndoTests(Pairs, steady.DrawingPair):
+    """Steps 1 to 4 of the guide on the profile cam, then an Esc right after U as it was recorded in AutoCAD 2022.
+
+    The other mechanisms are in test_profile_first_undo.
+    """
+    def play(self, case):
+        case.follower_rows = 34         # From 32 rows on a solid counts as one COMPARE, as in AutoCAD.
+        case.open_drawing(light=True)
+        out, drawing = [], [kept(case)]
+
+        def drag(angles, end="CLICK"):
+            result = case.run_drag(angles, end)
+            shown = {str(x[0]): {str(work[0]): case.field(work[1:], "calls") for work in x[1:] if isinstance(work, list)}
+                     for x in case.g["*c3d-if-profile*"] if isinstance(x, list) and str(x[0]).endswith("-io")}
+            out.append((result, case.state(), shown))
+            drawing.append(kept(case))
+
+        drag((.05, .1))
+        native(case, drawing[0])
+        drag((.05, .1))
+        drag((.15,))
+        native(case, drawing[2])
+        native(case, drawing[3], "REDO")
+        drag((.2,))
+        native(case, drawing[3])
+        drag((.2,), "ESC")
+        return out
+
+    def test_the_steps_of_the_guide(self):
+        old, new = (self.one(kind, self.play) for kind in (self.old, self.new))
+        self.assertEqual([x[0][0] for x in new], ["DRAG_COMMITTED"]*4 + ["NO_APPLY"])
+        for i, (a, b) in enumerate(zip(old, new, strict=True)):
+            self.assertEqual(b[:2], a[:2], f"step {i+1}")
+        self.assertEqual(new[4][1], new[2][1], "U gives the record of the third step back; Esc writes nothing")
+        shown = [[x[2].get(part) for part in ("start-io", "reconcile-io", "cancel-io")] for x in new]
+        self.assertEqual([[work and work.get("decode-exact") for work in x[:2]] for x in shown],
+                         # REDO right after U gives the record back that the last commit wrote and decoded.
+                         [[1, None], [None, 1], [None, None], [None, None], [None, 1]])
+        self.assertEqual([x[1] and (x[1]["ledger-read"], x[1]["all-bodies"]) for x in shown],
+                         [None, (11, 3), None, (11, 3), (11, 3)])
+        # The counts of the first Esc in AutoCAD 2022, reference/R19L_measurements.csv.
+        self.assertEqual([x[2] for x in shown], [None]*4 + [
+            {"guard": 1, "all-bodies": 1, "block-types": 1, "compare": 3, "ledger-read": 1}])
+
+
 def load_tests(loader, tests, pattern):
     # FirstDrawing itself holds the four C3DPROFILEPREP cases of the full drawing.
     everything = bool(os.environ.get("RUN_ALL"))
     cases = (FirstDrawing, SameResultTests, GapTests, InsideGuardTests, FailedWriteTests, FailedStartTests,
-             WorkTests, FieldTests)
+             WorkTests, FieldTests, UndoTests)
     suite = TestSuite(loader.loadTestsFromTestCase(case) for case in cases)
     suite.addTests(MechanismTests("test_" + name)
                    for name in (mechanisms.TABLE if everything else MechanismTests.SELECTED))
