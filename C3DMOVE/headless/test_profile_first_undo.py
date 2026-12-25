@@ -315,19 +315,15 @@ class InterruptedTests(mechanisms.MechanismCase):
             self.assertEqual(again[0], "DRAG_COMMITTED")
 
 
-class EscapeTests(mechanisms.MechanismCase):
-    """AutoCAD breaks off a call by itself after C3D has already read the Esc.
+class Escape:
+    """AutoCAD raises its own cancel, once or more, after C3D has read the Esc or the click."""
+    BREAK = "기능을 취소함"
 
-    The first Esc of a drag on R19L in AutoCAD 2022 (reference/R19L_measurements.csv)
-    ended like that: C3DRESULT had the values of the cancel but none of the start.
-    Here the break comes at each call from the Esc to the end of the command. The
-    check of the drawing counts as one call; test_profile_cancel_drawing.py breaks
-    off the calls inside it. RUN_ALL=1 tries every call, otherwise every 40th.
-    """
-    BREAK, PARTS = "기능을 취소함", 8
+    def escape(self, case, *places, drag=None):
+        """One CMOVE ended by Esc and broken off at PLACES, one after the other.
 
-    def escape(self, case, at=None):
-        """One CMOVE ended by Esc and broken off at the call AT: a number, or the first one inside a function."""
+        A place is the number of a call after the Esc, or the first call inside a function. DRAG replaces the CMOVE.
+        """
         plain, count, stack, broken = Runtime._apply, None, [], []
 
         def apply(vm, name, args):
@@ -337,7 +333,7 @@ class EscapeTests(mechanisms.MechanismCase):
             text = str(name) if isinstance(name, str) else "lambda"
             if count is not None and "c3d-r19j-unwritten" not in stack:
                 count += 1
-                if not broken and (count == at or stack and stack[-1] == at):
+                if len(broken) < len(places) and places[len(broken)] in (count, stack[-1] if stack else ""):
                     broken.append(stack[-1] if stack else "")
                     raise ValueError(self.BREAK)
             stack.append(text)
@@ -345,14 +341,14 @@ class EscapeTests(mechanisms.MechanismCase):
                 answer = plain(vm, name, args)
             finally:
                 stack.pop()
-            if text == "c3d_jog_poll_25" and answer[0] == "CANCEL":
+            if count is None and text in ("c3d_jog_poll_25", "c3d_jog_check_25") and answer[0] in ("CANCEL", "CLICK"):
                 count = 0
             return answer
 
         case.g["*c3d-ux-last*"] = None
         with patch.object(Runtime, "_apply", apply):
             try:
-                result = case.drag(*case.steps, end="ESC")
+                result = drag() if drag else case.drag(*case.steps, end="ESC")
             except ValueError as error:
                 self.assertEqual(str(error), self.BREAK)
                 result = None
@@ -363,6 +359,18 @@ class EscapeTests(mechanisms.MechanismCase):
         self.assertEqual((case.writes, case.actions), ([], []))
         self.assertEqual((exact(case.record_rows()), dict(case.edited)), (exact(drawing[1]), drawing[0]))
         self.assertFalse(case.g.get("*c3d-jm-token*") or case.g.get("*c3d-jm-pending-close*"))
+
+
+class EscapeTests(Escape, mechanisms.MechanismCase):
+    """AutoCAD breaks off a call by itself after C3D has already read the Esc.
+
+    The first Esc of a drag on R19L in AutoCAD 2022 (reference/R19L_measurements.csv)
+    ended like that: C3DRESULT had the values of the cancel but none of the start.
+    Here the break comes at each call from the Esc to the end of the command. The
+    check of the drawing counts as one call; test_profile_cancel_drawing.py breaks
+    off the calls inside it. RUN_ALL=1 tries every call, otherwise every 40th.
+    """
+    PARTS = 8
 
     def check(self, part, step):
         def play(case):
@@ -399,9 +407,9 @@ class EscapeTests(mechanisms.MechanismCase):
         def play(case):
             mechanisms.opened(case)
             drawing, out = kept(case), []
-            for at in (None, "c3d-r19k-report"):
+            for places in ((), ("c3d-r19k-report",)):
                 native(case, drawing)
-                result, _, _ = self.escape(case, at)
+                result, _, _ = self.escape(case, *places)
                 self.closed(case, drawing)
                 zero = case.field(result, "zero-frame-read")
                 out.append((*case.told(result, "status", "reason", "recovery", "geometry-recovery", "input-cleanup"),

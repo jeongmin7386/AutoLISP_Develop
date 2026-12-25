@@ -2,6 +2,20 @@
 
 새 도면의 기본 설정은 **Off**다. 모형 공간에서 `C3DCOLLISION`을 실행해 검사 방식을 고른 뒤 `CMOVE`로 이동한다.
 
+## AutoCAD 2022용 L27 R19M Esc 뒤의 시간 표시
+
+[360면 평판](samples/C3DEX19_FLAT.dxf) · [레버](samples/C3DEX15_LEVER.dxf) · [원형 캠](samples/C3DEX16_CAM.dxf) · [설치 및 측정 절차](samples/JOG_2022_R19M.txt)
+
+1. R19M ZIP을 새 폴더에 풀고 AutoCAD를 재시작한다. `OPEN`으로 `C3DEX19_FLAT.dxf`를 연다.
+2. `APPLOAD`에서 `C3D_Load_1_86_2_L27_R19M.lsp`를 고른다. DLL은 이전과 같은 입력 25, 충돌 13이다.
+3. `C3DPROFILEPREP`으로 준비한다. `CMOVE`로 하늘색 캠을 돌려 Enter로 확정하고 `C3DRESULT`를 실행한다. `START-TOTAL-MS`가 준비 다음의 첫 시작이다.
+4. 캠이 이동 전으로 돌아올 때까지 `U`를 실행한다. `CMOVE`로 구동해 Enter로 확정하고 `C3DRESULT`를 실행한다. `START-RECONCILE-MS`와 `START-TOTAL-MS`가 `U` 다음의 첫 시작이다.
+5. `CMOVE`로 구동하다가 Esc로 끝내고 `C3DRESULT`를 실행한다. `NO_APPLY`이고 `START-TOTAL-MS`와 `CANCEL-TOTAL-MS`가 함께 나오는지 본다.
+
+R19L을 AutoCAD 2022에서 Esc로 끝냈을 때 시작 시간, 시도당 평균, 도면 크기가 `C3DRESULT`에 나오지 않았다. C3D가 이 값들을 적기 전에 AutoCAD가 자기 취소 오류를 낸 것으로 보인다. R19M은 도면 확인을 마친 뒤 빠진 값을 적는다. 시작, 이동, 확정, Esc 뒤의 확인은 R19L과 같다. **AutoCAD 2022 실기는 아직 없다.** 모의 도면에서 Esc 뒤의 호출을 하나씩 끊어 확인했다. [바뀐 점](MOTION_PLAN.md#r19m-esc-뒤의-시간-표시)과 [실기 확인 항목](COLLISION_TESTS.md#r19m-esc-뒤의-시간-표시)을 참조한다.
+
+배포본은 `.build/out/`에 DLL 두 개가 있는 상태에서 `python3 -B build_profile_report.py`로 조립한다.
+
 ## AutoCAD 2022용 L27 R19L 첫 시작 단축
 
 [360면 평판](samples/C3DEX19_FLAT.dxf) · [레버](samples/C3DEX15_LEVER.dxf) · [원형 캠](samples/C3DEX16_CAM.dxf) · [설치 및 비교 절차](samples/JOG_2022_R19L.txt)
@@ -9,7 +23,7 @@
 1. R19L ZIP을 새 폴더에 풀고 AutoCAD를 재시작한다. `OPEN`으로 `C3DEX19_FLAT.dxf`를 연다.
 2. `APPLOAD`에서 `C3D_Load_1_86_2_L27_R19L.lsp`를 고른다. DLL은 이전과 같은 입력 25, 충돌 13이다.
 3. `C3DPROFILEPREP`으로 준비한다. `CMOVE`로 하늘색 캠을 돌려 Enter로 확정하고 `C3DRESULT`에서 `START-TOTAL-MS`를 적는다.
-4. 캠이 이동 전으로 돌아올 때까지 `U`를 실행한다. 이어서 `CMOVE`로 구동해 Enter로 확정하고 `C3DRESULT`에서 `START-RECONCILE-MS`를 적는다. Esc로 끝내면 시작 시간이 빠질 수 있다.
+4. 캠이 이동 전으로 돌아올 때까지 `U`를 실행한다. 이어서 `CMOVE`로 구동해 Enter로 확정하고 `C3DRESULT`에서 `START-RECONCILE-MS`를 적는다. R19L은 Esc로 끝내면 시작 시간이 빠질 수 있다.
 
 R19L은 `CMOVE`의 시작 가운데 두 경우만 줄인다. 준비 명령 바로 다음의 첫 `CMOVE`와 `U`·`REDO` 바로 다음의 첫 `CMOVE`다. 이때 저장 기록을 푼 값을 다시 저장 형식으로 만들어 원래 기록과 비교하던 계산을, 푸는 동안 형식을 확인하는 방법으로 바꿨다. 거부하는 기록과 이유, 저장 기록을 읽는 횟수는 R19K와 같다. 다른 시작, 이동, 확정, 취소도 R19K와 같다. AutoCAD 2022에서는 되돌린 다음의 첫 `CMOVE`를 Esc로 취소한 [1건](reference/R19L_measurements.csv)만 확인했다. Esc 뒤의 확인은 172 ms였다. **시작 시간은 아직 재지 못했다.** 360면 평판의 첫 시작은 1.2초(R19K 실기)에서 약 0.75초로, `U` 다음은 약 6초에서 약 2초로 줄 것으로 추정한다. [바뀐 계산과 유지한 검사](MOTION_PLAN.md#r19l-첫-시작의-부호화-생략)와 [실기 확인 항목](COLLISION_TESTS.md#r19l-첫-시작-단축)을 참조한다.
 

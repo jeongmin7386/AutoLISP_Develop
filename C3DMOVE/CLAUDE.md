@@ -1,11 +1,12 @@
 # C3DMOVE · Claude Code 작업 안내
 
 AutoCAD 2022 x64에서 동작하는 기구 운동·간섭 검사 시험판이다. 사용자와 한국어로 소통한다.
-**이어서 개발하기 전에 [HANDOFF_R19C.md](HANDOFF_R19C.md)를 읽는다.** 특히 확정 실패와 Undo 처리 조건, 0절의 R19C~R19L 진행 상태를 확인한다.
+**이어서 개발하기 전에 [HANDOFF_R19C.md](HANDOFF_R19C.md)를 읽는다.** 특히 확정 실패와 Undo 처리 조건, 0절의 R19C~R19M 진행 상태를 확인한다.
 
 ## 현재 상태
 
-- 최신 배포 후보는 `1.86.2-COLLISION-R19L`이다. 준비 명령 바로 다음의 첫 `CMOVE`와 `U`·`REDO` 바로 다음의 첫 `CMOVE`에서 저장 기록을 다시 부호화하지 않는다. 풀면서 정규형인지 판정한다. AutoCAD 2022에서는 되돌린 다음의 첫 `CMOVE`를 Esc로 취소한 [1건](reference/R19L_measurements.csv)만 확인했다. **시작 시간은 아직 재지 못했다.** `C3DEX19_FLAT`의 첫 시작은 1,203 ms(R19K 실기)에서 약 750 ms로 줄 것으로 추정한다. 나머지는 R19K와 같다.
+- 최신 배포 후보는 `1.86.2-COLLISION-R19M`이다. `CMOVE`를 Esc로 끝내도 `C3DRESULT`에 시작 시간, 시도당 평균, 도면 크기가 나온다. 표시만 바꿨고 나머지는 R19L과 같다. **AutoCAD 2022에서는 아직 실행하지 않았다.**
+- R19L은 준비 명령 바로 다음의 첫 `CMOVE`와 `U`·`REDO` 바로 다음의 첫 `CMOVE`에서 저장 기록을 다시 부호화하지 않는다. 풀면서 정규형인지 판정한다. AutoCAD 2022에서는 되돌린 다음의 첫 `CMOVE`를 Esc로 취소한 [1건](reference/R19L_measurements.csv)만 확인했다. **시작 시간은 아직 재지 못했다.** `C3DEX19_FLAT`의 첫 시작은 1,203 ms(R19K 실기)에서 약 750 ms로 줄 것으로 추정한다.
 - R19K는 비원형 캠에만 쓰던 단일 확정(`c3d-r19c-commit`)과 빠른 비교를 모든 기구의 확정에 적용했다. `CMOVE` 시작을 줄인 R19H, 확정 클릭 직후와 시점 회전 뒤의 재확인을 바꾼 R19I, Esc나 거부 뒤의 확인을 바꾼 R19J를 포함한다. AutoCAD 2022에서 [정상 확정 3건](reference/R19K_measurements.csv)을 확인했다. 확정은 예제 15 레버 312 ms, 예제 16 원형 캠 219 ms, 예제 19 360면 평판 1,141 ms다.
 - R19G는 R19F에서 저장 기록의 정수·실수 형식 확인을 새 기록마다 한 번으로 줄이고, 변하지 않은 솔리드 정의의 부호화를 다시 쓴다. AutoCAD 2022에서 [정상 확정 1건](reference/R19G_measurements.csv)을 확인했다. 확정 1,203 ms, 평균 시도 31.3 ms다.
 - R19F는 R19D에서 확정 중 도면 재확인 17회 가운데 7회를 생략하고 저장 직후의 재부호화를 없앴다. AutoCAD 2022에서 [정상 확정 1건](reference/R19F_measurements.csv)을 확인했다. 확정 2,813 ms, 평균 시도 23.0 ms다.
@@ -13,9 +14,9 @@ AutoCAD 2022 x64에서 동작하는 기구 운동·간섭 검사 시험판이다
 - R19D는 AutoCAD 2022에서 [정상 확정 1건](reference/R19D_measurements.csv)을 확인했다. 확정 4,860 ms, 평균 시도 27.5 ms다.
 - **R19C 이후 실기로 확인하지 않은 것** · `U`·`REDO` 바로 다음의 `CMOVE`를 확정하는 것(R19L의 비원형 캠에서 시작과 Esc까지는 1회 확인), 이어서 실행한 `CMOVE`, 비원형 캠이 아닌 기구의 Esc, 저장 후 재개방, 움직이지 않은 확정, 이동 중 시점 회전, 롤러 모델과 90면 모델, 레버와 원형 캠을 뺀 다른 기구다. `U`·`REDO`는 R19E의 비원형 캠에서만 확인했다. R19K는 다른 기구가 도면에 쓰는 횟수를 바꿨으므로 `U`·`REDO`를 다시 본다.
 - 비교 기준은 `1.86.2-COLLISION-R19B`다. [기준 ZIP](reference/C3DMOVE_R19B.zip)과 [실기 측정 3건](reference/R19B_measurements.csv)을 보존한다. R19C 실기는 [정상 확정 2건](reference/R19C_measurements.csv)뿐이다.
-- 남은 최적화 후보와 먼저 정할 점은 HANDOFF 0절의 `R19L 진행 상태`부터 `R19G 진행 상태`까지에 있다.
+- 남은 최적화 후보와 먼저 정할 점은 HANDOFF 0절의 `R19M 진행 상태`부터 `R19G 진행 상태`까지에 있다.
 - 저장한 도면을 다시 열면 `APPLOAD` 뒤에 `C3DGSESSION`(Restore)부터 실행해야 `CMOVE`가 이어진다. 간섭 검사와 밀기 설정도 다시 켠다. R19C~R19J의 시험 안내에는 이 단계가 빠져 있다. [올바른 순서](COLLISION_TESTS.md#저장한-도면을-다시-여는-순서)를 안내한다.
-- **시작 시간은 확정으로 끝낸 `CMOVE`에서 잰다.** AutoCAD에서 Esc로 끝내면 `START-…`과 `RECONCILE-IO`가 빠질 수 있다(R19L 실기 1건에서 빠졌다). 모의 도면의 Esc는 AutoCAD가 내는 취소 오류를 내지 않아 이 값들이 나온다. 이유와 고칠 때 주의할 점은 HANDOFF의 `R19L 진행 상태`에 있다.
+- **AutoCAD의 Esc는 모의 도면과 다르다.** C3D가 Esc를 읽은 뒤 AutoCAD도 취소 오류를 한 번 낸다. R19L은 그때 시작 시간을 잃었고(실기 1건) R19M은 확인을 마친 뒤에 다시 적는다. Esc에 관한 코드를 고치면 `test_profile_first_undo.py`의 `Escape`로 이 오류까지 넣어 시험한다. 이유와 남은 후보는 HANDOFF의 `R19M 진행 상태`에 있다.
 - **내장 함수의 비용은 모의 도면에서 알 수 없다.** 긴 목록에 쓰는 새 내장 함수나 호출 방식은 AutoCAD 2022에서 먼저 재고 넣는다. R19E가 이 순서를 지키지 않아 느려졌다. 측정은 읽기 전용 명령 `C3DTIMING`([samples/C3D_Timing_L27.lsp](samples/C3D_Timing_L27.lsp))에 항목을 더해 한다. 결과 읽는 법은 [COLLISION_TESTS.md](COLLISION_TESTS.md#확정-비용-측정-c3dtiming)에 있다.
 - 예제 파일 이름의 19C(90면 평판), 19D(90면 롤러)는 빌드 버전과 관계가 없다. 빌드 버전은 `C3DRESULT`의 `PRODUCT`로 확인한다.
 - 원래 Git의 마지막 커밋 `2039960`은 L24다. 이후 변경에는 Git 미등록 파일이 많다. 인계 ZIP은 작업 폴더 사본이며 Git 이력은 포함하지 않는다. 초기화·정리로 작업 파일을 잃지 않도록 한다.
@@ -24,9 +25,9 @@ AutoCAD 2022 x64에서 동작하는 기구 운동·간섭 검사 시험판이다
 
 1. 이 파일과 `build_profile_perf.py`가 함께 있는 폴더에서 작업한다. Windows에서는 Python 3.12와 `python -B`를 권장한다. Linux에서는 `python3 -B`를 쓸 수 있다.
 2. `release/*.lsp`는 바이트 단위로 고정된 L24 빌드 입력이다. 수정은 `src/`와 버전별 `*_patch.py`, `build_*.py`에서 한다. 조립된 코어와 로더는 빌드 결과물이다.
-3. R19B는 `build_profile_perf.py`, R19C는 `build_profile_fast.py`, R19D는 `build_profile_quick.py`, R19F는 `build_profile_steady.py`, R19G는 `build_profile_once.py`, R19H는 `build_profile_start.py`, R19I는 `build_profile_click.py`, R19J는 `build_profile_cancel.py`, R19K는 `build_profile_every.py`, R19L은 `build_profile_first.py`다(R19E는 폐기했고 Git 이력에만 있다). `build.py` 단독 실행은 초기 L27용이다. 빌드 스크립트는 부모 폴더에도 결과물을 쓴다.
+3. R19B는 `build_profile_perf.py`, R19C는 `build_profile_fast.py`, R19D는 `build_profile_quick.py`, R19F는 `build_profile_steady.py`, R19G는 `build_profile_once.py`, R19H는 `build_profile_start.py`, R19I는 `build_profile_click.py`, R19J는 `build_profile_cancel.py`, R19K는 `build_profile_every.py`, R19L은 `build_profile_first.py`, R19M은 `build_profile_report.py`다(R19E는 폐기했고 Git 이력에만 있다). `build.py` 단독 실행은 초기 L27용이다. 빌드 스크립트는 부모 폴더에도 결과물을 쓴다.
 4. 입력은 Jog 25, 충돌은 Collision 13이다. DLL 재사용 시 입력 응답 `C3D_JOG_25 / ACAD2022 / L27-R19`를 유지한다. 같은 폴더의 코어 자동 로드 및 버전·크기·함수 검증을 보존한다.
-5. 우선 아래 명령으로 R19B 기준과 R19C, R19D, R19F, R19G, R19H, R19I, R19J, R19K, R19L을 확인한다. 전체 회귀는 `verify.py`이며 R19L까지 포함한다. 새 테스트 모듈은 이 파일의 목록에 추가한다.
+5. 우선 아래 명령으로 R19B 기준과 R19C, R19D, R19F, R19G, R19H, R19I, R19J, R19K, R19L, R19M을 확인한다. 전체 회귀는 `verify.py`이며 R19M까지 포함한다. 새 테스트 모듈은 이 파일의 목록에 추가한다.
 
 ```sh
 python -B -c "from verify import verify_release; verify_release()"
@@ -41,6 +42,7 @@ python -B -m unittest discover -s headless -p "test_profile_click*.py" -v
 python -B -m unittest discover -s headless -p "test_profile_cancel*.py" -v
 python -B -m unittest discover -s headless -p "test_profile_every*.py" -v
 python -B -m unittest discover -s headless -p "test_profile_first*.py" -v
+python -B -m unittest discover -s headless -p "test_profile_report*.py" -v
 ```
 
 ## 지켜야 할 동작
