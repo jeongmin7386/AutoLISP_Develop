@@ -1,0 +1,56 @@
+﻿C3DMOVE L27  |  AutoCAD 2022  |  이동 중 간섭 시험
+
+1. 방금 C3DMOTIONTEST가 8/8로 끝난 도면에서
+
+  도면의 두 상자를 그대로 둡니다. L27이 로드되어 있으면 아래 두 단계만 실행하세요.
+  ① APPLOAD로 C3D_DragTest_L27.lsp를 엽니다.
+  ② C3DDRAGTEST를 입력합니다. 슬라이더를 끌거나 아래 버튼을 누릅니다.
+
+  새로 시작할 때는 빈 도면에서 APPLOAD로 C3D_Load_1_86_2_L27.lsp를 먼저 엽니다.
+  코어를 물으면 같은 폴더의 C3D_Core_1_86_2_L27.lsp를 선택합니다.
+  C3DCOLLISIONTEST에서 PASS를 확인하고 C3DBOXDEMO를 한 번 실행한 뒤 ①로 갑니다.
+  이 단계에서는 실제 상자 두 개가 만들어집니다. 이미 상자가 있으면 생략하세요.
+
+  가상 시작 간격은 10입니다. 버튼을 순서대로 눌러 아래 예상 결과와 비교하세요.
+
+    요청          On (최소 간격 2)                Frame (도착 위치만 검사)
+    접근 7.9      PASS, 7.9로 이동                 PASS, 7.9로 이동
+    경계 8        BOUND_HOLD, 7.9 유지             PASS, 8로 이동
+    후퇴 6        PASS, 6으로 후퇴                 PASS, 6으로 후퇴
+    겹침 11       INTERFERENCE, 6 유지             INTERFERENCE, 6 유지
+    시작 0        PASS, 시작 위치 복귀             PASS, 시작 위치 복귀
+    벽 너머 32    BOUND_HOLD, 0 유지               PASS, 32로 이동
+
+  하늘색은 마지막 허용 위치, 주황색은 벽, 빨간 테두리는 차단된 요청 위치입니다.
+  0에서 곧바로 32 버튼을 누르면 Frame이 중간 장애물을 건너뛰는 이유를 볼 수 있습니다.
+  창을 닫으면 마지막 비교 결과가 명령창에 표시됩니다. 오류로 닫히면 HOLD 뒤의 원인을 확인하세요.
+
+  C3DDRAGTEST는 두 상자의 정보와 L27의 미리보기 판정 함수를 사용합니다.
+  도면 원본과 CMOVE 설정을 바꾸지 않습니다. C3D_Collision_3.dll이 필요합니다.
+  가상 이동은 입력 DLL 없이 가능하며 실제 CMOVE 동작은 아래 2에서 따로 확인합니다.
+
+2. 실제 CMOVE에서 정지와 후퇴 확인
+
+  이 ZIP에는 L27 로더, 코어, 검사 DLL, 예제 01과 연결 도우미가 있습니다.
+  입력 DLL은 들어 있지 않습니다. 기존에 정상 동작한 AutoCAD 2022용
+  C3D_JogInput_9.dll을 L27의 native2022 폴더에 복사하세요.
+  그 폴더에 C3D_Collision_3.dll과 C3D_JogInput_9.dll 두 파일이 있어야 합니다.
+
+  ① OPEN으로 C3DEX01_SLIDER.dxf를 직접 엽니다. 블록 삽입이나 IMPORT는 피하세요.
+  ② APPLOAD로 C3D_Load_1_86_2_L27.lsp를 엽니다. C3DLOADSTATUS에서 CORE와
+     COLLISION-DLL, C3DJOGSTATUS에서 STATUS가 모두 READY인지 확인합니다.
+     검사 DLL이 누락된 경우에만 같은 폴더의 native2022/C3D_Collision_3.dll을
+     NETLOAD한 뒤 로더를 다시 실행합니다.
+  ③ APPLOAD로 C3D_ExampleMate.lsp를 열고 C3DEXAMPLE을 한 번 실행합니다.
+     C3DMATES에서 WORLD 슬라이더 연결을 확인합니다.
+  ④ C3DCOLLISION → On → 2 → CMOVE 순서로 입력합니다.
+     하늘색 블록의 위쪽 변을 잡고 오른쪽으로 움직입니다. 삽입점 X가 8 mm에
+     닿기 전에 멈추는지, 왼쪽으로 되돌릴 수 있는지 확인합니다.
+     실제 정지점은 마지막으로 허용된 입력에 따라 달라집니다.
+  ⑤ Esc로 취소하여 원점 복귀와 잔상 여부를 확인합니다. CMOVE를 다시 실행해
+     방향키로 접근하고 클릭으로 확정한 뒤 C3DRESULT에서 COLLISION-HOLD를
+     확인합니다. U 한 번으로 원점으로 돌아오는지도 확인합니다.
+
+  화면 기록을 남길 때는 F2에서 해당 시험의 명령과 마지막 결과가 함께 보이게 합니다.
+  가상 시험의 수치와 실제 조립 시험 결과를 구분해 주세요. On은 이동 경계를
+  보수적으로 검사하므로 실제 형상 사이에 여유가 있어도 미리 멈출 수 있습니다.

@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <LangVersion>7.3</LangVersion>
+    <!-- Bridge.cs already declares the assembly title and version. -->
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <DefineConstants Condition="'$(JogR8)' == 'true' And '$(JogR9)' != 'true' And '$(JogR10)' != 'true' And '$(JogR10A)' != 'true'">$(DefineConstants);JOG_R8</DefineConstants>
+    <DefineConstants Condition="'$(JogR9)' == 'true' And '$(JogR10)' != 'true' And '$(JogR10A)' != 'true'">$(DefineConstants);JOG_R9</DefineConstants>
+    <DefineConstants Condition="'$(JogR10)' == 'true' And '$(JogR10A)' != 'true'">$(DefineConstants);JOG_R10</DefineConstants>
+    <DefineConstants Condition="'$(JogR10A)' == 'true' Or '$(JogR11)' == 'true' Or '$(JogR12)' == 'true'">$(DefineConstants);JOG_R10A</DefineConstants>
+    <DefineConstants Condition="'$(JogR11)' == 'true'">$(DefineConstants);JOG_R11</DefineConstants>
+    <DefineConstants Condition="'$(JogR12)' == 'true'">$(DefineConstants);JOG_R12</DefineConstants>
+    <DefineConstants Condition="'$(JogR18)' == 'true'">$(DefineConstants);JOG_R10A;JOG_R18</DefineConstants>
+    <DefineConstants Condition="'$(JogR19)' == 'true'">$(DefineConstants);JOG_R10A;JOG_R18;JOG_R19</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../jog/Bridge.cs" />
+    <Compile Include="../jog/ArrowFilter.cs" />
+    <Compile Include="../jog/Wire.cs" />
+    <Compile Include="../jog/Sample.cs" />
+    <Compile Include="../jog/SpringPreview.cs" />
+  </ItemGroup>
+</Project>

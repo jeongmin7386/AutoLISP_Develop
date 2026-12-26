@@ -1,0 +1,51 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <AssemblyName>C3D_JogInput_17</AssemblyName>
+    <RootNamespace>C3DMove.Jog</RootNamespace>
+    <LangVersion>7.3</LangVersion>
+    <PlatformTarget>x64</PlatformTarget>
+    <Deterministic>true</Deterministic>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <OutputPath>../.build/out/</OutputPath>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(JogR8)' == 'true' And '$(JogR9)' != 'true' And '$(JogR10)' != 'true' And '$(JogR10A)' != 'true' And '$(JogR11)' != 'true'">
+    <AssemblyName>C3D_JogInput_18</AssemblyName>
+    <DefineConstants>$(DefineConstants);JOG_R8</DefineConstants>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(JogR9)' == 'true' And '$(JogR10)' != 'true' And '$(JogR10A)' != 'true' And '$(JogR11)' != 'true'">
+    <AssemblyName>C3D_JogInput_19</AssemblyName>
+    <DefineConstants>$(DefineConstants);JOG_R9</DefineConstants>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(JogR10)' == 'true' And '$(JogR10A)' != 'true' And '$(JogR11)' != 'true'">
+    <AssemblyName>C3D_JogInput_20</AssemblyName>
+    <DefineConstants>$(DefineConstants);JOG_R10</DefineConstants>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(JogR10A)' == 'true' And '$(JogR11)' != 'true'">
+    <AssemblyName>C3D_JogInput_21</AssemblyName>
+    <DefineConstants>$(DefineConstants);JOG_R10A</DefineConstants>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(JogR11)' == 'true' And '$(JogR12)' != 'true'">
+    <AssemblyName>C3D_JogInput_22</AssemblyName>
+    <DefineConstants>$(DefineConstants);JOG_R10A;JOG_R11</DefineConstants>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(JogR12)' == 'true' And '$(JogR18)' != 'true'">
+    <AssemblyName>C3D_JogInput_23</AssemblyName>
+    <DefineConstants>$(DefineConstants);JOG_R10A;JOG_R12</DefineConstants>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(JogR18)' == 'true'">
+    <AssemblyName>C3D_JogInput_24</AssemblyName>
+    <DefineConstants>$(DefineConstants);JOG_R10A;JOG_R18</DefineConstants>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(JogR19)' == 'true'">
+    <AssemblyName>C3D_JogInput_25</AssemblyName>
+    <DefineConstants>$(DefineConstants);JOG_R10A;JOG_R18;JOG_R19</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="AutoCAD.NET.Core" Version="24.1.51000" ExcludeAssets="runtime" />
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies.net48" Version="1.0.3" PrivateAssets="all" />
+    <Reference Include="WindowsBase" />
+    <Reference Include="System.Drawing" />
+  </ItemGroup>
+</Project>

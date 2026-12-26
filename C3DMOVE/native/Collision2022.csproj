@@ -1,0 +1,56 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <AssemblyName>C3D_Collision_3</AssemblyName>
+    <LangVersion>7.3</LangVersion>
+    <PlatformTarget>x64</PlatformTarget>
+    <OutputPath>../.build/out/</OutputPath>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <Deterministic>true</Deterministic>
+  </PropertyGroup>
+  <!-- The original L27 packages still build ABI 3 by default. -->
+  <PropertyGroup Condition="'$(CollisionR5)' == 'true' And '$(CollisionR6)' != 'true' And '$(CollisionR8)' != 'true' And '$(CollisionR10)' != 'true'">
+    <AssemblyName>C3D_Collision_4</AssemblyName>
+    <DefineConstants>$(DefineConstants);COLLISION_R5</DefineConstants>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(CollisionR6)' == 'true' And '$(CollisionR8)' != 'true' And '$(CollisionR10)' != 'true'">
+    <AssemblyName>C3D_Collision_5</AssemblyName>
+    <DefineConstants>$(DefineConstants);COLLISION_R6</DefineConstants>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(CollisionR8)' == 'true' And '$(CollisionR10)' != 'true'">
+    <AssemblyName>C3D_Collision_6</AssemblyName>
+    <DefineConstants>$(DefineConstants);COLLISION_R8</DefineConstants>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(CollisionR10)' == 'true'">
+    <AssemblyName>C3D_Collision_7</AssemblyName>
+    <DefineConstants>$(DefineConstants);COLLISION_R10</DefineConstants>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(CollisionR14)' == 'true'">
+    <AssemblyName>C3D_Collision_8</AssemblyName>
+    <DefineConstants>$(DefineConstants);COLLISION_R10;COLLISION_R14</DefineConstants>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(CollisionR17)' == 'true'">
+    <AssemblyName>C3D_Collision_9</AssemblyName>
+    <DefineConstants>$(DefineConstants);COLLISION_R10;COLLISION_R14;COLLISION_R17</DefineConstants>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(CollisionR18)' == 'true'">
+    <AssemblyName>C3D_Collision_10</AssemblyName>
+    <DefineConstants>$(DefineConstants);COLLISION_R10;COLLISION_R14;COLLISION_R17;COLLISION_R18</DefineConstants>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(CollisionR19)' == 'true'">
+    <AssemblyName>C3D_Collision_11</AssemblyName>
+    <DefineConstants>$(DefineConstants);COLLISION_R10;COLLISION_R14;COLLISION_R17;COLLISION_R18;COLLISION_R19</DefineConstants>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(CollisionR19A)' == 'true'">
+    <AssemblyName>C3D_Collision_12</AssemblyName>
+    <DefineConstants>$(DefineConstants);COLLISION_R10;COLLISION_R14;COLLISION_R17;COLLISION_R18;COLLISION_R19;COLLISION_R19A</DefineConstants>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(CollisionR19B)' == 'true'">
+    <AssemblyName>C3D_Collision_13</AssemblyName>
+    <DefineConstants>$(DefineConstants);COLLISION_R10;COLLISION_R14;COLLISION_R17;COLLISION_R18;COLLISION_R19;COLLISION_R19A;COLLISION_R19B</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="AutoCAD.NET.Core" Version="24.1.51000" ExcludeAssets="runtime" />
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies.net48" Version="1.0.3" PrivateAssets="all" />
+  </ItemGroup>
+</Project>
