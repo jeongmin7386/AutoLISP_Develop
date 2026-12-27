@@ -517,7 +517,7 @@ AutoCAD 2022에서 R19D로 더 확인할 항목이다.
 | `test_profile_quick_regression.py` | R19C의 확정, 실패 복구, 원형 캠, 취소 사례를 R19D에서 다시 실행 |
 | `test_profile_quick_package.py` | 로더와 DLL 호환, 예제 24개 탐색, 파일 훼손 거부, ZIP 구성 |
 
-`python3 -B headless/check_mechanisms.py`는 밀기, 연쇄, 쐐기, 중계, 분기, 병합, 회전, 레버, 원형 캠, 스프링의 기존 검사 58개 모듈 506건을 최신 코어에서 다시 실행한다. @MECH@ 자기 버전의 제품 이름이나 DLL 이름을 검사하는 준비 명령 모듈은 이후 버전에서 통과할 수 없어 제외했다. 같은 모듈은 R19C 코어에서도 똑같이 실패한다. `python3 -B headless/measure_quick.py preview`와 `commit`은 두 버전의 LISP 연산 수를 센다.
+`python3 -B headless/check_mechanisms.py`는 밀기, 연쇄, 쐐기, 중계, 분기, 병합, 회전, 레버, 원형 캠, 스프링의 기존 검사 58개 모듈 506건을 최신 코어에서 다시 실행한다. R19D, R19F, R19G, R19H, R19I, R19J, R19K, R19L, R19M에서 각각 통과했다. 자기 버전의 제품 이름이나 DLL 이름을 검사하는 준비 명령 모듈은 이후 버전에서 통과할 수 없어 제외했다. 같은 모듈은 R19C 코어에서도 똑같이 실패한다. `python3 -B headless/measure_quick.py preview`와 `commit`은 두 버전의 LISP 연산 수를 센다.
 
 ## R19M Esc 뒤의 시간 표시
 
@@ -541,7 +541,7 @@ AutoCAD 2022에서 확인할 항목이다. [시험 안내](samples/JOG_2022_R19M
 - **(가) 준비 다음의 첫 시작, (나) `U` 다음의 첫 시작** · R19L에서 바뀌었고 아직 재지 못했다. 볼 값은 아래 [R19L](#r19l-첫-시작-단축)의 ①, ②와 같다.
 - 확정(`COMMIT-TOTAL-MS`)과 이동 1회 평균은 R19K와 비슷해야 한다.
 
-모두 `verify.py`에 등록돼 있다. 기본 실행은 표본이고 `RUN_ALL=1`이면 전체를 실행한다. @TABLE@
+모두 `verify.py`에 등록돼 있다. 기본 실행은 표본이고 `RUN_ALL=1`이면 전체를 실행한다. R19M을 만들 때 전체를 실행했다.
 
 | 모듈 | 확인하는 내용 |
 |---|---|
