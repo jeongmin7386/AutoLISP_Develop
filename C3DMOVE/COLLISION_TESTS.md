@@ -517,7 +517,39 @@ AutoCAD 2022에서 R19D로 더 확인할 항목이다.
 | `test_profile_quick_regression.py` | R19C의 확정, 실패 복구, 원형 캠, 취소 사례를 R19D에서 다시 실행 |
 | `test_profile_quick_package.py` | 로더와 DLL 호환, 예제 24개 탐색, 파일 훼손 거부, ZIP 구성 |
 
-`python3 -B headless/check_mechanisms.py`는 밀기, 연쇄, 쐐기, 중계, 분기, 병합, 회전, 레버, 원형 캠, 스프링의 기존 검사 58개 모듈 506건을 최신 코어에서 다시 실행한다. R19D, R19F, R19G, R19H, R19I, R19J, R19K, R19L, R19M에서 각각 통과했다. 자기 버전의 제품 이름이나 DLL 이름을 검사하는 준비 명령 모듈은 이후 버전에서 통과할 수 없어 제외했다. 같은 모듈은 R19C 코어에서도 똑같이 실패한다. `python3 -B headless/measure_quick.py preview`와 `commit`은 두 버전의 LISP 연산 수를 센다.
+`python3 -B headless/check_mechanisms.py`는 밀기, 연쇄, 쐐기, 중계, 분기, 병합, 회전, 레버, 원형 캠, 스프링의 기존 검사 58개 모듈 506건을 최신 코어에서 다시 실행한다. R19D, R19F, R19G, R19H, R19I, R19J, R19K, R19L, R19M, R19N에서 각각 통과했다. 자기 버전의 제품 이름이나 DLL 이름을 검사하는 준비 명령 모듈은 이후 버전에서 통과할 수 없어 제외했다. 같은 모듈은 R19C 코어에서도 똑같이 실패한다. `python3 -B headless/measure_quick.py preview`와 `commit`은 두 버전의 LISP 연산 수를 센다.
+
+## R19N U 다음의 시작 단축
+
+`U`, `UNDO`, `REDO`, `MREDO` 바로 다음의 첫 `CMOVE`에서 재동기화의 중복 계산을 없앤 판이다. 읽는 횟수와 확인하는 내용은 R19M과 같다. 다른 `CMOVE`는 R19M과 같아야 한다. **AutoCAD 2022 실기 기록은 아직 없다.** 모의 도면과 자동 검사만 통과했다.
+
+| `C3DEX19_FLAT`, `U` 다음 (ms) | R19M 실기 | R19N 추정 |
+|---|---:|---:|
+| **시작 전체 `START-TOTAL`** | **2,313** | **약 1,770** |
+| 그중 재동기화 `START-RECONCILE` | 1,656 | 약 1,170 |
+| 재동기화의 비교 `COMPARE` | 1,234 (17회) | 약 750 (18회) |
+| 그중 `START-SOURCE` | 172 | 약 110 |
+| 클릭 직후의 확인 `CLICK-CHECK` | 172 | 약 110 |
+
+- **추정 방법** · R19M의 실기 값에서 없어지는 형식표의 시간을 뺐다. 75,672행의 형식표 하나를 만드는 시간은 [단가 기록](reference/R19F_timing_1.csv)으로 약 61 ms다. 재동기화에서 8개, 이어지는 시작과 클릭 직후에서 1개씩 없어진다.
+- **`U` 바로 다음의 `REDO`** · 이미 풀어 둔 기록이 되살아나 풀지 않는다. 같은 방법으로 계산하면 재동기화는 약 1.1초, 시작 전체는 약 1.7초다. R19M에서는 재지 않았다.
+
+AutoCAD 2022에서 확인할 항목이다. [시험 안내](samples/JOG_2022_R19N.txt) 4장의 순서를 그대로 따른다.
+
+- **(가) 준비 다음** · `START-TOTAL-MS`가 R19M의 735 ms와 비슷한지 본다. 바꾸지 않은 기준이다.
+- **(나) `U` 다음** · `START-RECONCILE-MS`가 1,656 ms보다 짧은지 본다. `RECONCILE-IO`는 `LEDGER-READ` 11회, `COMPARE` 18회, `ALL-BODIES` 3회, `DECODE` 3회, `DECODE-EXACT` 1회여야 한다. 움직이기 전에 부품이 `U`로 돌아온 자리에 있어야 한다.
+- **(다) Esc** · R19M에서 고친 표시다. `NO_APPLY`이고 `START-TOTAL-MS`와 `CANCEL-TOTAL-MS`가 함께 나오는지 본다.
+- **(라) `REDO` 다음** · `COMPARE` 17회이고 `DECODE-EXACT`가 없어야 한다. 움직이기 전에 부품이 `REDO`로 다시 간 자리에 있어야 한다.
+
+모두 `verify.py`에 등록돼 있다. 기본 실행은 표본이고 `RUN_ALL=1`이면 전체를 실행한다. R19N을 만들 때 전체를 실행했다.
+
+| 모듈 | 확인하는 내용 |
+|---|---|
+| `test_profile_match.py` | R19M과 다른 함수가 3개(새 함수 1개)뿐이고 기준 기록을 고르는 자리만 다른지, 읽을 때마다 형식까지 비교하면서 형식표는 한 번만 만드는지, 달라진 기록은 그대로 넘기는지, 시작이 재동기화 다음에만 기록을 이어받는지 |
+| `test_profile_match_undo.py` | 기구별로 `U`와 `REDO` 다음의 `CMOVE`를 R19M과 나란히 실행해 읽기·풀기·솔리드 확인·비교의 횟수와 결과를 비교. 재동기화 도중의 외부 변경과 한 번의 읽기에만 보이는 변경, 중단, Esc, 손상된 기록, 메이트가 다른 세션, `CMOVE` 밖의 재동기화 |
+| `test_profile_match_drawing.py` | `U`·`REDO` 다음이 아닌 확정, 움직이지 않은 확정, Esc에서 부르는 함수의 순서 전체가 R19M과 같은지. 시작, 확정, 클릭, 취소 도중의 외부 변경을 R19M과 나란히 비교. 시험 안내 4장의 (가)~(라)를 비원형 캠에서 실행한 결과와 횟수 |
+| `test_profile_match_regression.py` | R19C의 확정, 실패 복구, 원형 캠, 취소 사례를 R19N에서 다시 실행 |
+| `test_profile_match_package.py` | 로더와 DLL 호환, 예제 24개 탐색, 파일 훼손 거부, ZIP 구성 |
 
 ## R19M Esc 뒤의 시간 표시
 
@@ -554,7 +586,7 @@ AutoCAD 2022에서 R19D로 더 확인할 항목이다.
 
 R19L에서 같은 곳을 끊은 575곳(301 + 274)과 하나씩 비교했다. 결과, 사유, 복구 상태는 모두 같다. 그 가운데 172곳에서 R19L은 시작 값을 잃었고 R19M은 모두 보여 준다. 어디서 끊겨도 도면 쓰기와 Undo 항목이 없고, 입력이 닫히고, 다음 `CMOVE`가 정상으로 확정된다.
 
-AutoCAD 2022에서 남은 확인 항목이다. [시험 안내](samples/JOG_2022_R19M.txt) 4장의 11~13단계다. 도면을 닫았으면 원본을 새로 열어 준비한 뒤 바로 11단계부터 해도 된다.
+AutoCAD 2022에서 남은 확인 항목이다. 표시는 R19N도 같으므로 [R19N 시험 안내](samples/JOG_2022_R19N.txt) 4장의 (다)로 확인한다.
 
 - **(다) Esc** · `C3DRESULT`가 `NO_APPLY`이고 `START-TOTAL-MS`, `MEAN-SHOW-MS`, `LEDGER-ROWS`, `CANCEL-TOTAL-MS`가 함께 나오는지 본다. `REASON`이 `기능을 취소함`이면 AutoCAD의 취소 오류가 난 것이고, 그때도 나와야 한다. 빠지면 기록 전체를 보관한다.
 
