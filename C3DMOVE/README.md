@@ -2,6 +2,21 @@
 
 새 도면의 기본 설정은 **Off**다. 모형 공간에서 `C3DCOLLISION`을 실행해 검사 방식을 고른 뒤 `CMOVE`로 이동한다.
 
+## AutoCAD 2022용 L27 R19O U 다음의 시작과 형식 확인
+
+[360면 평판](samples/C3DEX19_FLAT.dxf) · [레버](samples/C3DEX15_LEVER.dxf) · [원형 캠](samples/C3DEX16_CAM.dxf) · [설치 및 측정 절차](samples/JOG_2022_R19O.txt)
+
+1. R19O(끝은 영문자 O) ZIP을 새 폴더에 풀고 AutoCAD를 재시작한다. `OPEN`으로 `C3DEX19_FLAT.dxf`를 연다.
+2. `APPLOAD`에서 `C3D_Load_1_86_2_L27_R19O.lsp`를 고른다. DLL은 이전과 같은 입력 25, 충돌 13이다.
+3. `C3DPROFILEPREP`으로 준비한다. `CMOVE`로 하늘색 캠을 돌려 Enter로 확정하고 `C3DRESULT`를 실행한다. 준비 다음의 첫 시작이며 R19M과 같아야 한다.
+4. 캠이 이동 전으로 돌아올 때까지 `U`를 실행한다. `CMOVE`로 구동해 Enter로 확정하고 `C3DRESULT`를 실행한다. `START-RECONCILE-MS`와 `START-TOTAL-MS`가 이 판에서 줄인 시간이다.
+5. `CMOVE`로 구동하다가 Esc로 끝내고 `C3DRESULT`를 실행한다. `NO_APPLY`이고 `START-TOTAL-MS`와 `CANCEL-TOTAL-MS`가 함께 나오는지 본다.
+6. 캠이 한 번 돌아올 때까지 `U`를 실행하고 바로 `REDO`를 실행한다. `CMOVE`로 구동해 Enter로 확정하고 `C3DRESULT`를 실행한다. `REDO` 다음의 첫 시작이다.
+
+`U`나 `REDO`를 실행하면 다음 `CMOVE`는 C3D의 기억을 도면과 다시 맞춘 뒤에 시작한다. 이때 저장 기록을 11회 읽고 매번 코드와 값을 전부 비교한다. R19O는 정수·실수 형식을 그중 처음 읽을 때 한 번만 확인한다. 이어지는 시작은 처음 읽은 기록의 형식을 다시 확인한다. `U`·`REDO` 다음이 아닌 `CMOVE`는 R19M, R19N과 같다. 360면 평판의 `U` 다음 시작은 2.3초(R19M [실기](reference/R19M_measurements.csv))에서 약 1.3초로 줄 것으로 추정한다. 이 추정에는 실기로 재지 않은 R19N의 몫도 들어 있다. **AutoCAD 2022 실기는 아직 없다.** 모의 도면과 자동 검사만 통과했다. [바뀐 계산](MOTION_PLAN.md#r19o-재동기화의-형식-확인-1회)과 [실기 확인 항목](COLLISION_TESTS.md#r19o-u-다음의-시작과-형식-확인)을 참조한다.
+
+배포본은 `.build/out/`에 DLL 두 개가 있는 상태에서 `python3 -B build_profile_typed.py`로 조립한다.
+
 ## AutoCAD 2022용 L27 R19N U 다음의 시작 단축
 
 [360면 평판](samples/C3DEX19_FLAT.dxf) · [레버](samples/C3DEX15_LEVER.dxf) · [원형 캠](samples/C3DEX16_CAM.dxf) · [설치 및 측정 절차](samples/JOG_2022_R19N.txt)
@@ -13,7 +28,7 @@
 5. `CMOVE`로 구동하다가 Esc로 끝내고 `C3DRESULT`를 실행한다. `NO_APPLY`이고 `START-TOTAL-MS`와 `CANCEL-TOTAL-MS`가 함께 나오는지 본다.
 6. 캠이 한 번 돌아올 때까지 `U`를 실행하고 바로 `REDO`를 실행한다. `CMOVE`로 구동해 Enter로 확정하고 `C3DRESULT`를 실행한다. `REDO` 다음의 첫 시작이다.
 
-`U`나 `REDO`를 실행하면 다음 `CMOVE`는 C3D의 기억을 도면과 다시 맞춘 뒤에 시작한다. 이때 저장 기록을 11회 읽고 매번 비교한다. R19M은 비교에 쓰는 형식표를 거의 매번 새로 만들었고 R19N은 한 번 만들어 계속 쓴다. 읽는 횟수와 확인하는 내용은 그대로다. `U`·`REDO` 다음이 아닌 `CMOVE`는 R19M과 같다. 360면 평판의 `U` 다음 시작은 2.3초(R19M [실기](reference/R19M_measurements.csv))에서 약 1.8초로 줄 것으로 추정한다. **AutoCAD 2022 실기는 아직 없다.** 모의 도면과 자동 검사만 통과했다. [바뀐 계산](MOTION_PLAN.md#r19n-재동기화의-형식표-재사용)과 [실기 확인 항목](COLLISION_TESTS.md#r19n-u-다음의-시작-단축)을 참조한다.
+`U`나 `REDO`를 실행하면 다음 `CMOVE`는 C3D의 기억을 도면과 다시 맞춘 뒤에 시작한다. 이때 저장 기록을 11회 읽고 매번 비교한다. R19M은 비교에 쓰는 형식표를 거의 매번 새로 만들었고 R19N은 한 번 만들어 계속 쓴다. 읽는 횟수와 확인하는 내용은 그대로다. `U`·`REDO` 다음이 아닌 `CMOVE`는 R19M과 같다. 360면 평판의 `U` 다음 시작은 2.3초(R19M [실기](reference/R19M_measurements.csv))에서 약 1.8초로 줄 것으로 추정했다. **AutoCAD 2022 실기는 없다.** R19O에 포함됐으므로 위의 R19O로 확인한다. 모의 도면과 자동 검사만 통과했다. [바뀐 계산](MOTION_PLAN.md#r19n-재동기화의-형식표-재사용)과 [실기 확인 항목](COLLISION_TESTS.md#r19n-u-다음의-시작-단축)을 참조한다.
 
 배포본은 `.build/out/`에 DLL 두 개가 있는 상태에서 `python3 -B build_profile_match.py`로 조립한다.
 
