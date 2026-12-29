@@ -13,7 +13,7 @@
 5. `CMOVE`로 구동하다가 Esc로 끝내고 `C3DRESULT`를 실행한다. `NO_APPLY`이고 `START-TOTAL-MS`와 `CANCEL-TOTAL-MS`가 함께 나오는지 본다.
 6. 캠이 한 번 돌아올 때까지 `U`를 실행하고 바로 `REDO`를 실행한다. `CMOVE`로 구동해 Enter로 확정하고 `C3DRESULT`를 실행한다. `REDO` 다음의 첫 시작이다.
 
-`U`나 `REDO`를 실행하면 다음 `CMOVE`는 C3D의 기억을 도면과 다시 맞춘 뒤에 시작한다. 이때 저장 기록을 11회 읽고 매번 코드와 값을 전부 비교한다. R19O는 정수·실수 형식을 그중 처음 읽을 때 한 번만 확인한다. 이어지는 시작은 처음 읽은 기록의 형식을 다시 확인한다. `U`·`REDO` 다음이 아닌 `CMOVE`는 R19M, R19N과 같다. 360면 평판의 `U` 다음 시작은 2.3초(R19M [실기](reference/R19M_measurements.csv))에서 약 1.3초로 줄 것으로 추정한다. 이 추정에는 실기로 재지 않은 R19N의 몫도 들어 있다. **AutoCAD 2022 실기는 아직 없다.** 모의 도면과 자동 검사만 통과했다. [바뀐 계산](MOTION_PLAN.md#r19o-재동기화의-형식-확인-1회)과 [실기 확인 항목](COLLISION_TESTS.md#r19o-u-다음의-시작과-형식-확인)을 참조한다.
+`U`나 `REDO`를 실행하면 다음 `CMOVE`는 C3D의 기억을 도면과 다시 맞춘 뒤에 시작한다. 이때 저장 기록을 11회 읽고 매번 코드와 값을 전부 비교한다. R19O는 정수·실수 형식을 그중 처음 읽을 때 한 번만 확인한다. 이어지는 시작은 처음 읽은 기록의 형식을 다시 확인한다. `U`·`REDO` 다음이 아닌 `CMOVE`는 R19M, R19N과 같다. AutoCAD 2022의 360면 평판에서 [정상 확정 3건](reference/R19O_measurements.csv)을 확인했다. `U` 다음 시작은 2.3초(R19M [실기](reference/R19M_measurements.csv))에서 1.1초로, `REDO` 다음 시작은 2.3초에서 1.0초로 줄었다. 줄어든 시간에는 R19N의 몫도 들어 있다. [바뀐 계산](MOTION_PLAN.md#r19o-재동기화의-형식-확인-1회)과 [실기 결과](COLLISION_TESTS.md#r19o-u-다음의-시작과-형식-확인)를 참조한다.
 
 배포본은 `.build/out/`에 DLL 두 개가 있는 상태에서 `python3 -B build_profile_typed.py`로 조립한다.
 
@@ -28,7 +28,7 @@
 5. `CMOVE`로 구동하다가 Esc로 끝내고 `C3DRESULT`를 실행한다. `NO_APPLY`이고 `START-TOTAL-MS`와 `CANCEL-TOTAL-MS`가 함께 나오는지 본다.
 6. 캠이 한 번 돌아올 때까지 `U`를 실행하고 바로 `REDO`를 실행한다. `CMOVE`로 구동해 Enter로 확정하고 `C3DRESULT`를 실행한다. `REDO` 다음의 첫 시작이다.
 
-`U`나 `REDO`를 실행하면 다음 `CMOVE`는 C3D의 기억을 도면과 다시 맞춘 뒤에 시작한다. 이때 저장 기록을 11회 읽고 매번 비교한다. R19M은 비교에 쓰는 형식표를 거의 매번 새로 만들었고 R19N은 한 번 만들어 계속 쓴다. 읽는 횟수와 확인하는 내용은 그대로다. `U`·`REDO` 다음이 아닌 `CMOVE`는 R19M과 같다. 360면 평판의 `U` 다음 시작은 2.3초(R19M [실기](reference/R19M_measurements.csv))에서 약 1.8초로 줄 것으로 추정했다. **AutoCAD 2022 실기는 없다.** R19O에 포함됐으므로 위의 R19O로 확인한다. 모의 도면과 자동 검사만 통과했다. [바뀐 계산](MOTION_PLAN.md#r19n-재동기화의-형식표-재사용)과 [실기 확인 항목](COLLISION_TESTS.md#r19n-u-다음의-시작-단축)을 참조한다.
+`U`나 `REDO`를 실행하면 다음 `CMOVE`는 C3D의 기억을 도면과 다시 맞춘 뒤에 시작한다. 이때 저장 기록을 11회 읽고 매번 비교한다. R19M은 비교에 쓰는 형식표를 거의 매번 새로 만들었고 R19N은 한 번 만들어 계속 쓴다. 읽는 횟수와 확인하는 내용은 그대로다. `U`·`REDO` 다음이 아닌 `CMOVE`는 R19M과 같다. 360면 평판의 `U` 다음 시작은 2.3초(R19M [실기](reference/R19M_measurements.csv))에서 약 1.8초로 줄 것으로 추정했다. 이 판만의 실기는 없다. 이 변경이 들어 있는 위의 R19O를 AutoCAD 2022에서 확인했다. [바뀐 계산](MOTION_PLAN.md#r19n-재동기화의-형식표-재사용)과 [추정 방법](COLLISION_TESTS.md#r19n-u-다음의-시작-단축)을 참조한다.
 
 배포본은 `.build/out/`에 DLL 두 개가 있는 상태에서 `python3 -B build_profile_match.py`로 조립한다.
 
@@ -85,7 +85,7 @@ R19J까지 확정을 빠르게 한 것은 비원형 캠뿐이었다. R19K는 슬
 4. Enter로 확정하고 `C3DRESULT`에서 `START-TOTAL-MS`, `CLICK-TOTAL-MS`, `COMMIT-TOTAL-MS`를 확인한다.
 5. 다시 `CMOVE`로 구동하다가 Esc로 취소하고 `C3DRESULT`에서 `CANCEL-TOTAL-MS`, `CANCEL-CHECK-MS`를 확인한다.
 
-Esc로 취소하면 도면 전체를 한 번 다시 읽어 아무것도 바뀌지 않았는지 확인한다. R19J는 이 확인을 확정과 같은 빠른 비교로 바꿔 취소 뒤의 대기를 줄인다. 읽는 횟수와 코드, 값, 정수·실수 형식의 대조는 줄이지 않았다. 이 확인 도중에 Esc를 한 번 더 눌러도 한 번 다시 확인한다. 시작을 빠르게 한 R19H와 클릭 직후를 빠르게 한 R19I의 변경을 모두 포함한다. **AutoCAD 2022 실기는 아직 없다.** 모의 도면과 자동 검사만 통과했다. [바뀐 계산과 유지한 검사](MOTION_PLAN.md#r19j-esc-뒤의-확인)와 [실기 확인 항목](COLLISION_TESTS.md#r19j-취소-대기-단축)을 참조한다.
+Esc로 취소하면 도면 전체를 한 번 다시 읽어 아무것도 바뀌지 않았는지 확인한다. R19J는 이 확인을 확정과 같은 빠른 비교로 바꿔 취소 뒤의 대기를 줄인다. 읽는 횟수와 코드, 값, 정수·실수 형식의 대조는 줄이지 않았다. 이 확인 도중에 Esc를 한 번 더 눌러도 한 번 다시 확인한다. 시작을 빠르게 한 R19H와 클릭 직후를 빠르게 한 R19I의 변경을 모두 포함한다. 이 판 자체의 실기는 없다. 이 변경을 포함한 [R19L](reference/R19L_measurements.csv)과 [R19M](reference/R19M_measurements.csv)의 AutoCAD 2022 실기에서 360면 평판의 Esc 뒤 확인은 두 번 모두 172 ms였다. [바뀐 계산과 유지한 검사](MOTION_PLAN.md#r19j-esc-뒤의-확인)와 [실기 확인 항목](COLLISION_TESTS.md#r19j-취소-대기-단축)을 참조한다.
 
 배포본은 `.build/out/`에 DLL 두 개가 있는 상태에서 `python3 -B build_profile_cancel.py`로 조립한다.
 
