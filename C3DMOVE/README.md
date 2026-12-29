@@ -42,7 +42,7 @@
 4. 캠이 이동 전으로 돌아올 때까지 `U`를 실행한다. `CMOVE`로 구동해 Enter로 확정하고 `C3DRESULT`를 실행한다. `START-RECONCILE-MS`와 `START-TOTAL-MS`가 `U` 다음의 첫 시작이다.
 5. `CMOVE`로 구동하다가 Esc로 끝내고 `C3DRESULT`를 실행한다. `NO_APPLY`이고 `START-TOTAL-MS`와 `CANCEL-TOTAL-MS`가 함께 나오는지 본다.
 
-R19L을 AutoCAD 2022에서 Esc로 끝냈을 때 시작 시간, 시도당 평균, 도면 크기가 `C3DRESULT`에 나오지 않았다. C3D가 이 값들을 적기 전에 AutoCAD가 자기 취소 오류를 낸 것으로 보인다. R19M은 도면 확인을 마친 뒤 빠진 값을 적는다. 시작, 이동, 확정, Esc 뒤의 확인은 R19L과 같다. AutoCAD 2022에서 360면 평판을 두 번 확정했다. [시작](reference/R19M_measurements.csv)은 준비 다음이 0.74초, `U` 다음이 2.3초였다. 각 1회 측정이다. **Esc로 끝냈을 때의 표시는 AutoCAD에서 아직 확인하지 않았다.** 모의 도면에서는 Esc 뒤의 호출을 하나씩 끊어 확인했다. [바뀐 점](MOTION_PLAN.md#r19m-esc-뒤의-시간-표시)과 [실기 확인 항목](COLLISION_TESTS.md#r19m-esc-뒤의-시간-표시)을 참조한다.
+R19L을 AutoCAD 2022에서 Esc로 끝냈을 때 시작 시간, 시도당 평균, 도면 크기가 `C3DRESULT`에 나오지 않았다. C3D가 이 값들을 적기 전에 AutoCAD가 자기 취소 오류를 낸 것으로 보인다. R19M은 도면 확인을 마친 뒤 빠진 값을 적는다. 시작, 이동, 확정, Esc 뒤의 확인은 R19L과 같다. AutoCAD 2022의 360면 평판에서 확정 4건과 Esc 1건을 [쟀다](reference/R19M_measurements.csv). Esc로 끝낸 구동에도 시작 시간과 취소 시간이 함께 나왔다. 시작은 준비 다음이 0.74초와 0.77초, `U` 다음이 2.3초(2회), `REDO` 다음이 2.3초(1회)였다. 모의 도면에서는 Esc 뒤의 호출을 하나씩 끊어 확인했다. [바뀐 점](MOTION_PLAN.md#r19m-esc-뒤의-시간-표시)과 [실기 확인 항목](COLLISION_TESTS.md#r19m-esc-뒤의-시간-표시)을 참조한다.
 
 배포본은 `.build/out/`에 DLL 두 개가 있는 상태에서 `python3 -B build_profile_report.py`로 조립한다.
 
