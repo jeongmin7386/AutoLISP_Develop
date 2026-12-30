@@ -1,0 +1,13 @@
+__pycache__/
+/dist/
+/.build/
+/native/bin/
+/native/obj/
+/jog/bin/
+/jog/obj/
+/jog-tests/bin/
+/jog-tests/obj/
+/jog-visual-tests/bin/
+/jog-visual-tests/obj/
+/native-tests/bin/
+/native-tests/obj/

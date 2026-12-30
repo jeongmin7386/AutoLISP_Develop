@@ -1,0 +1,80 @@
+;;; 18, 18B, 18C and C3DPROFILEBUILD use the same drawing envelope.
+;;; C3DPROFILESET also accepts user names, placements and dimensions.
+(defun c3d-profilep-command-p ()
+  (and (boundp '*rtp-command*) (member *rtp-command* '("C3DPROFILEPREP" "C3DPROFILESET"))))
+
+(defun c3d-profilep-layout (pc-rows pc-scan / pc-l)
+  (if (c3d-profilep-command-p)
+    (if (and (setq pc-l (c3d-r17-layout pc-rows pc-scan)) (c3d-get 'POLYGON pc-l)) pc-l)
+    (if (and (setq pc-l (c3d-springp-layout pc-rows pc-scan)) (not (c3d-get 'POLYGON pc-l))) pc-l)))
+
+(defun c3d-profilep-scene (pc-doc / pc-set pc-e pc-row pc-a pc-b pc-w pc-scene pc-l pc-kind)
+  (if (setq pc-set (c3d-rts-fixture pc-doc))
+    (progn
+      (foreach pc-e (car pc-set)
+        (setq pc-row (entget pc-e))
+        (cond
+          ((c3d-pp-insert-p pc-row "C3DEX18_CAM" "C3D_MOVE" '(0.0 0.0 0.0))
+            (setq pc-a pc-e))
+          ((c3d-pp-insert-p pc-row "C3DEX18_FLAT" "C3D_FOLLOW" (c3d-dxf 10 pc-row nil))
+            (setq pc-b pc-e pc-kind "FLAT"))
+          ((c3d-pp-insert-p pc-row "C3DEX18_ROLLER" "C3D_FOLLOW" (c3d-dxf 10 pc-row nil))
+            (setq pc-b pc-e pc-kind "ROLLER"))))
+      (if (and pc-a pc-b (setq pc-w (cadr pc-set))
+               (equal "C3D_STOP" (c3d-dxf 8 (entget pc-w) nil))
+               (setq pc-scene (c3d-rts-scene pc-doc (list pc-a pc-b pc-w)))
+               (setq pc-l (nth 3 pc-scene))
+               (equal (car (c3d-get 'PROFILE pc-l)) pc-kind)
+               (= (length (nth 6 (c3d-get 'PROFILE pc-l))) 360)
+               (equal (c3d-get 'STOP-Y pc-l) 25.0 1.0e-7))
+        pc-scene))))
+
+(defun c:C3DPROFILEPREP () (c3d-rtp-command "C3DPROFILEPREP"))
+(defun c:C3DPROFILESET () (c3d-rtp-command "C3DPROFILESET"))
+
+(defun c3d-profilep-input (pc-q pc-def pc-integer pc-bits / pc-val)
+  (initget pc-bits)
+  (setq pc-val (if pc-integer (getint pc-q) (getreal pc-q)))
+  (float (if pc-val pc-val pc-def)))
+
+(defun c3d-profilep-build (/ pc-kind pc-roller pc-base pc-lift pc-rise pc-high pc-fall pc-answer)
+  (initget "Ellipse Trilobe Custom")
+  (setq pc-kind (getkword "\n캠 종류 [Ellipse/Trilobe/Custom] <Ellipse> ")
+        pc-kind (if pc-kind (strcase pc-kind) "ELLIPSE")
+        pc-base 10.0 pc-lift 4.0 pc-rise 140.0 pc-high 40.0 pc-fall 140.0)
+  (initget "Flat Roller")
+  (setq pc-roller (getkword (if (equal pc-kind "TRILOBE")
+       "\n팔로워 [Flat/Roller] <Roller> " "\n팔로워 [Flat/Roller] <Flat> ")))
+  (setq pc-roller (if (or (equal "Roller" pc-roller) (and (null pc-roller) (equal "TRILOBE" pc-kind)))
+                    3.0 0.0))
+  (if (equal pc-kind "CUSTOM")
+    (progn
+      (princ "\n평판 밑면 기준입니다. 롤러는 같은 캠 형상에서 접촉 위치를 다시 계산합니다.")
+      (setq pc-base (c3d-profilep-input "\n기초 반지름 mm (3 이상) <10> " 10 nil 6)
+            pc-lift (c3d-profilep-input "\n행정 mm (반지름과 합계 17 이하) <4> " 4 nil 6)
+            pc-rise (c3d-profilep-input "\n상승각 (정수 °) <140> " 140 T 6)
+            pc-high (c3d-profilep-input "\n상단 정지각 (정수 °) <40> " 40 T 4)
+            pc-fall (c3d-profilep-input "\n하강각 (정수 °) <140> " 140 T 6))))
+  (setq pc-answer (C3D_CI22_BUILDER_11 pc-kind pc-base pc-lift pc-rise pc-high pc-fall pc-roller))
+  (cond
+    ((equal pc-answer "BUILT")
+      (princ (strcat "\n[C3DPROFILEBUILD] " pc-kind (if (> pc-roller 0.0) " / ROLLER" " / FLAT")
+        (if (equal pc-kind "CUSTOM")
+          (strcat " / 하단 정지각 " (itoa (fix (- 360.0 pc-rise pc-high pc-fall))) "°") "")
+        " / 생성 완료. C3DPROFILEPREP을 실행하세요."))
+      (command-s "_.ZOOM" "_Extents"))
+    (T
+      (princ (strcat "\n[C3DPROFILEBUILD] HOLD / " (vl-princ-to-string pc-answer)))
+      (princ "\n빈 mm 도면, 치수, 각도 합계(360° 이하)를 확인하세요. CURVATURE가 나오면 상승각과 하강각을 늘리거나 행정을 줄이세요."))))
+
+(defun c:C3DPROFILEBUILD (/ pc-result)
+  (cond
+    ((not (c3d-ci22-ready))
+      (princ "\n[C3DPROFILEBUILD] HOLD / native2022/C3D_Collision_11.dll 로드를 확인하세요."))
+    ((or (/= 4 (getvar "INSUNITS")) (/= 1 (getvar "TILEMODE")))
+      (princ "\n[C3DPROFILEBUILD] HOLD / 밀리미터 단위의 빈 모형 탭에서 실행하세요."))
+    (T
+      (setq pc-result (vl-catch-all-apply 'c3d-profilep-build nil))
+      (if (vl-catch-all-error-p pc-result)
+        (princ (strcat "\n[C3DPROFILEBUILD] HOLD / " (vl-catch-all-error-message pc-result))))))
+  (princ))

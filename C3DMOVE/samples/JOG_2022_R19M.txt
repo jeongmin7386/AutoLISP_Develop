@@ -1,0 +1,322 @@
+C3DMOVE L27 R19M   |   AutoCAD 2022 x64
+Esc로 끝낸 구동의 시간 표시 수정 시험판
+
+0   이 판에서 달라진 것
+
+  • 달라진 것은 C3DRESULT의 표시 하나입니다. 이제 CMOVE를 Esc로 끝내도 시작 시간
+    (START 값과 RECONCILE 값), 시도당 평균, 도면 크기가 함께 나옵니다.
+  • R19L을 AutoCAD 2022에서 Esc로 끝냈을 때 이 값들이 빠졌습니다. C3D가 Esc를 읽고
+    구동을 끝내는 동안 AutoCAD도 같은 Esc로 명령을 한 번 취소하는데, 이 값들을 적기
+    전에 끊긴 것으로 보입니다. 이제 이렇게 끊기면 도면 확인을 마친 뒤에 빠진 값을
+    적습니다.
+  • 시작, 이동, 확정, Esc 뒤의 도면 확인은 R19L과 같습니다. 끊기지 않은 구동에서는
+    C3DRESULT에 나오는 항목도 R19L과 같습니다.
+  • R19L에서 줄인 두 가지 시작은 이 판에도 그대로 들어 있습니다. 준비 명령
+    (C3D…PREP) 바로 다음의 첫 CMOVE와, U나 REDO 바로 다음의 첫 CMOVE입니다. 아직
+    AutoCAD 2022에서 재지 않았으므로 아래 R19M의 값은 모두 추정입니다. 4장의 순서대로
+    재서 확인해 주세요.
+
+      도면과 상황                   R19K                 R19M (추정)
+      C3DEX19_FLAT, 준비 다음       1,203 ms (실기)      약 750 ms
+      C3DEX15_LEVER, 준비 다음        328 ms (실기)      약 280 ms
+      C3DEX16_CAM, 준비 다음          281 ms (실기)      약 230 ms
+      C3DEX19_FLAT, U 다음          약 6초 (추정)        약 2초
+
+  • 조작 방법, 도면 형식, 입력 DLL과 충돌 DLL은 R19L과 같습니다. R19B~R19L로
+    준비한 도면도 이어서 쓸 수 있습니다.
+
+  이름 주의: 제품 이름 R19D와 예제 파일 C3DEX19D는 서로 관계가 없습니다.
+  실행 중인 버전은 C3DRESULT의 PRODUCT로 확인하세요.
+
+1   설치와 첫 시험
+
+작업을 저장하고 이전 시험판을 사용하던 AutoCAD를 종료하세요. ZIP 전체를 새 폴더에
+풀고 native2022 폴더를 그대로 두세요. 입력 DLL C3D_JogInput_25.dll과
+C3D_Collision_13.dll은 R19B~R19L과 같은 파일입니다. 예제는 각각 독립된 mm 도면입니다.
+
+   OPEN              C3DEX19_FLAT.dxf를 직접 엽니다. 블록을 분해하지 마세요.
+   VS → R            실제(Realistic) 스타일을 선택합니다. WCS 평면도를 권장합니다.
+   APPLOAD           C3D_Load_1_86_2_L27_R19M.lsp를 선택합니다.
+   C3DPROFILETEST    도면을 변경하지 않는 계산 검사 24/24 통과를 확인합니다.
+   C3DPROFILEPREP    원본 예제에서 한 번 실행합니다.
+   CMOVE             하늘색 캠의 오른쪽 가장자리를 선택하고 버튼을 놓습니다.
+
+로더가 같은 폴더의 C3D_Core_1_86_2_L27_R19M.lsp를 찾습니다. 경로를 묻는 경우
+같은 폴더의 R19M 로더를 한 번 더 선택하세요. 아래 문구를 확인한 뒤 진행하세요.
+
+   [C3D L27-R19M] JOG=READY / COLLISION=READY
+
+C3DPROFILEPREP이 WORLD PIN +Z와 WORLD SLIDER +Y를 등록하고 간섭 검사 On,
+최소 간격 0 mm, PUSH ON을 설정합니다. 준비한 도면은 CMOVE부터 다시 시작합니다.
+열린 Undo 묶음 안내가 나오면 예제 사본에서 묶음을 끝내도 될 때만 End를 선택합니다.
+
+2   구동 조작 (R19B~R19L과 동일)
+
+  오른쪽 / 왼쪽 화살표     반시계 / 시계 방향 구동 (마우스를 축 주위로 돌려도 됩니다)
+  Shift / Ctrl             저속 / 미세 조정
+  Shift + 휠 버튼 드래그   시점 회전. 회전 후에는 둘 다 놓으세요.
+  Enter 또는 좌클릭        마지막으로 표시된 자세 확정
+  Esc                      이번 구동의 시작 자세로 복귀
+
+슬라이더는 화살표가 이동 축의 양쪽 방향입니다.
+비원형 캠에서는 PROFILE READY와 FLAT 또는 ROLLER가 뜨는지 확인하세요. 비원형 캠은
+캠 쪽에서 구동합니다. 초록색 팔로워를 고르면 PROFILE_DRIVE_CAM_ONLY로 보류하는 것이
+정상입니다. 다시 CMOVE를 실행하고 하늘색 캠을 고르세요.
+
+3   시험용 모델
+
+비원형 캠 4종 (준비 명령 C3DPROFILEPREP)
+
+각각 회전하는 캠, 팔로워, 고정 지지판이 있는 mm 도면입니다. 회전축 표시와
+기준선은 고정된 참고 객체입니다. 캠이 반시계 방향으로 회전할 때의 높이입니다.
+
+파일                           변 수  팔로워     Y(0°)     Y(70°)    Y(140°)
+C3DEX19_FLAT.dxf               360    평판       10.000    12.000    14.000
+C3DEX19B_ROLLER.dxf            360    반경 3     13.000    14.779    17.000
+C3DEX19C_LIGHT.dxf              90    평판       10.000    11.993    14.000
+C3DEX19D_ROLLER_LIGHT.dxf       90    반경 3     13.000    14.779    17.000
+
+Y는 평판 밑면 또는 롤러 중심의 좌표입니다. 360°마다 처음 높이로 돌아옵니다.
+19D는 90면 롤러입니다. 면 수의 영향(19↔19C, 19B↔19D)과 팔로워
+형상의 영향(19↔19B, 19C↔19D)을 나눠 비교할 수 있습니다. 19D의 최저 높이는
+4° 분할 때문에 약 12.994 mm입니다. 자동 단순화는 하지 않습니다.
+
+다른 기구
+
+도면을 새로 열 때마다 APPLOAD와 준비 명령을 한 번씩 실행합니다. 모두 하늘색 부품을
+선택해 구동합니다. 시간을 잴 때는 ★ 도면을 권장합니다.
+
+파일                          준비 명령       구동
+  C3DEX01_SLIDER.dxf          C3DMOVEPREP     오른쪽. 벽의 2 mm 앞에서 정지
+  C3DEX06_COVER.dxf           C3DMOVEPREP     오른쪽. 주황색 덮개 아래로 이동
+  C3DEX07_PUSH.dxf            C3DPUSHPREP     오른쪽. 10 mm부터 초록색을 밉니다
+  C3DEX08_CHAIN.dxf           C3DCHAINPREP    오른쪽. 세 부품이 차례로 합류
+  C3DEX09_WEDGE.dxf           C3DWEDGEPREP    오른쪽. 경사면으로 초록색이 상승
+  C3DEX10_RELAY.dxf           C3DRELAYPREP    오른쪽. 경사면 두 곳을 차례로 전달
+  C3DEX11_BRANCH.dxf          C3DBRANCHPREP   오른쪽. 두 부품이 위아래로 벌어짐
+  C3DEX12_MERGE.dxf           C3DMERGEPREP    오른쪽. 부품 다섯 개가 함께 이동
+  C3DEX13_ROTARY.dxf          C3DROTARYPREP   레버 끝을 잡고 반시계 방향
+  C3DEX14_MIXED.dxf           C3DMIXEDPREP    A의 오른쪽 끝을 잡고 반시계 방향
+★ C3DEX15_LEVER.dxf           C3DLEVERPREP    A의 오른쪽 끝을 잡고 반시계 방향
+★ C3DEX16_CAM.dxf             C3DCAMPREP      캠의 오른쪽 가장자리, 반시계 방향
+  C3DEX16B_ROLLER.dxf         C3DCAMPREP      위와 같음 (롤러 팔로워)
+  C3DEX17_SPRING.dxf          C3DSPRINGPREP   캠의 오른쪽 끝, 여러 바퀴 가능
+  C3DEX17B_SPRING_ROLLER.dxf  C3DSPRINGPREP   위와 같음 (롤러 팔로워)
+
+C3DEX13B_OFFSET.dxf는 C3DROTARYSET으로 레버, 슬라이더 순서로 선택해 준비합니다.
+
+4   시간 재기
+
+아래 순서를 그대로 따라 하면 Esc 뒤의 표시와, 아직 재지 않은 두 가지 시작을 한 번에
+확인할 수 있습니다. 도면은 이 ZIP에 든 C3DEX19_FLAT.dxf 원본을 새로 여세요. 준비를 마친
+도면에서는 (가)를 잴 수 없습니다.
+
+   1   이전 시험판을 쓰던 AutoCAD를 종료하고 다시 켭니다.
+   2   OPEN              C3DEX19_FLAT.dxf
+   3   VS → R
+   4   APPLOAD           C3D_Load_1_86_2_L27_R19M.lsp
+   5   C3DPROFILEPREP
+   6   CMOVE             하늘색 캠을 골라 90° 정도 돌리고 Enter
+   7   C3DRESULT         (가) 준비 다음의 첫 시작
+   8   U                 캠이 처음 자리로 돌아올 때까지만 반복합니다
+   9   CMOVE             하늘색 캠을 골라 조금 돌리고 Enter
+  10   C3DRESULT         (나) U 다음의 첫 시작
+  11   CMOVE             하늘색 캠을 골라 조금 돌리고 Esc
+  12   C3DRESULT         (다) Esc로 끝낸 구동
+  13   COPYHIST          명령창 기록 전체가 복사됩니다. 그대로 붙여 넣어 보내 주세요.
+
+C3DRESULT는 마지막 CMOVE의 결과만 보여 주므로 CMOVE가 끝날 때마다 바로 실행하세요.
+U는 도면을 바꾸지 않은 C3DRESULT 같은 명령도 한 단계로 셀 수 있습니다. 그러면 한 번 더
+실행해야 캠이 돌아옵니다. 돌아온 뒤에 더 실행하면 준비까지 취소되므로 바로 멈추세요.
+
+볼 값
+
+  (가)       START-TOTAL-MS, START-IO에 DECODE-EXACT 1회, COMMIT-TOTAL-MS,
+             CLICK-TOTAL-MS, MEAN-FRAME-MS
+  (나)       START-RECONCILE-MS, RECONCILE-IO에 DECODE-EXACT 1회, START-TOTAL-MS
+  (다)       결과 NO_APPLY, START-TOTAL-MS와 CANCEL-TOTAL-MS가 함께 나옴.
+             START-RECONCILE-MS와 DECODE-EXACT는 없는 것이 정상입니다
+
+더 재고 싶을 때
+
+  • 이어지는 시작: CMOVE로 조금 더 구동하고 확정 → C3DRESULT. R19K, R19L과 같아야
+    하는 기준입니다. DECODE-EXACT와 START-RECONCILE-MS가 없습니다.
+  • REDO 다음의 첫 시작: 부품이 돌아올 때까지 U → 바로 REDO → CMOVE로 조금 구동하고
+    확정 → C3DRESULT. START-RECONCILE-MS가 나옵니다. U 바로 다음의 REDO는 이미 풀어
+    둔 기록을 되살리므로 DECODE-EXACT가 없고 (나)보다 조금 짧습니다. REDO는 U 바로
+    다음에만 됩니다.
+  • U 다음에 바로 Esc: 부품이 돌아올 때까지 U → CMOVE로 조금 구동하고 Esc →
+    C3DRESULT. START-RECONCILE-MS와 CANCEL-TOTAL-MS가 함께 나옵니다. R19L의 실기에서
+    값이 빠진 경우입니다.
+  • 다른 기구: C3DEX15_LEVER도 같은 순서로 잴 수 있습니다. 준비 명령은 C3DLEVERPREP
+    입니다.
+
+저장한 도면을 다시 열고 C3DGSESSION으로 복원한 뒤의 첫 CMOVE는 짧아지지 않습니다.
+C3DGSESSION이 기록을 이미 풀어 두기 때문입니다.
+버전을 비교할 때는 같은 도면의 새 사본을 쓰고, 버전을 바꿀 때 AutoCAD를 재시작합니다.
+R19K에서 (나)의 재동기화 시간은 C3DRESULT에 없습니다. CMOVE를 실행한 때부터 부품 선택
+요청이 나올 때까지를 초시계로 재서 비교하세요. 3회 이상 반복해 중앙값을 비교하면 더
+좋습니다.
+
+이전 사용자 실기 측정값 (조건당 1회)
+
+  R19K, 준비 다음의 첫 CMOVE. 마우스로 구동
+
+  도면            LEDGER-ROWS   START   평균 시도   CLICK-TOTAL   COMMIT (ms)
+  C3DEX15_LEVER         8,624     328        13.9           359           312
+  C3DEX16_CAM           5,290     281        17.7           250           219
+  C3DEX19_FLAT         75,672   1,203        21.4         1,328         1,141
+
+  R19L, 되돌린 다음의 첫 CMOVE를 Esc로 취소. 360면 평판, 마우스, 시도 11회
+
+  평균 시도 14.3   CANCEL-TOTAL 172   CANCEL-CHECK 172 (ms)
+
+  비원형 캠의 확정
+
+  버전   모델   누적각        DRIVE-START    평균 시도    전체 확정 (ms)
+  R19B   19     +449.993°         -            40.8         16,343
+  R19B   19B    −269.976°         -            42.3         16,437
+  R19B   19C    −169.625°         -            39.3          5,282
+  R19C   19      −99.599°       1,828          39.7          8,328
+  R19C   19       −0.770°       1,813          38.9          5,813
+  R19D   19     +796.205°       1,203          27.5          4,860
+  R19E   19     −734.579°       1,219          23.1         10,985
+  R19F   19     +112.130°       1,250          23.0          2,813
+  R19G   19     +113.731°       1,282          31.3          1,203
+  R19K   19     +177.436°         328          21.4          1,141
+
+C3DRESULT의 PERFORMANCE 항목 (시간 단위 ms)
+
+  PRODUCT                          1.86.2-COLLISION-R19M인지 먼저 확인합니다.
+  DRAWING                          도면 파일명
+  KIND / FACETS                    비원형 캠에만. FLAT 또는 ROLLER, 윤곽 변 수
+  BLOCKS / LEDGER-ROWS             저장 기록에 든 블록 수와 기록의 행 수. 다른 도면과
+                                   시간을 비교할 때 씁니다
+  START-TOTAL-MS                   시작 전체. 아래 SOURCE + OPEN + DRIVE-START이며,
+                                   RECONCILE이 있으면 그것도 더합니다. 부품을 고르는
+                                   동안은 빠집니다
+  START-SOURCE-MS                  부품 선택 전, 저장 기록을 처음 읽고 확인한 시간
+  START-OPEN-MS                    부품 선택 후, 기록과 도면을 대조해 구동을 여는 시간
+  DRIVE-START-MS                   그 뒤 미리보기를 시작할 수 있기까지
+  START-VERIFY-MS                  위 DRIVE-START 중 도면 재확인 3회
+  START-IO                         시작 중 하위 작업별 횟수와 시간. RECONCILE은 빠집니다
+     DECODE                        저장 기록을 풀고 형식을 검사한 시간
+     DECODE-EXACT                  기록이 C3D가 쓰는 형식 그대로여서 다시 만들지 않은
+                                   횟수. 준비 다음의 첫 시작에서 1회 (R19L 추가)
+  START-RECONCILE-MS               U나 REDO 다음의 첫 CMOVE에만. 부품 선택 전에 C3D의
+                                   기억과 도면을 다시 맞춘 시간 (R19L 추가)
+  RECONCILE-IO                     위 작업의 하위 작업별 횟수와 시간 (R19L 추가)
+  MEAN-FRAME-MS / MAX-FRAME-MS     이동 시도 처리 시간의 평균 / 최댓값
+  MEAN-PLAN-MS                     시도당 목표 자세 계산
+  MEAN-INPUT-CHECK-MS              시도당 입력 상태 확인
+  MEAN-FINAL-CHECK-MS              시도당 메이트 최종 확인
+  MEAN-DISPLAY-MS                  시도당 접촉·간섭 확인과 화면 표시
+  MEAN-SHOW-MS                     위 DISPLAY 중 입력 DLL의 화면 표시 호출
+  COMMIT-PATH                      SINGLE_PUBLISH 또는 NO_CHANGE(움직이지 않고 확정).
+                                   비원형 캠은 앞에 PROFILE_이 붙습니다
+  COMMIT-TOTAL-MS                  확정 처리 전체 (Undo 닫기까지)
+  COMMIT-VERIFY-MS                 원본과 후보 자세, 메이트 검사
+  COMMIT-COLLISION-MS              재스캔, 접촉과 형상 검증, 반영 전 보호 검사
+  COMMIT-PROFILE-MS                위 검사 중 비원형 캠과 팔로워의 형상 재확인.
+                                   다른 기구에서는 항상 0입니다
+  COMMIT-TRANSACT-MS               한 번의 도면 반영, 기록, 재확인, Undo 닫기
+  COMMIT-FINISH-MS                 항상 0 (별도의 마침 반영이 없습니다)
+  COMMIT-IO                        확정 중 하위 작업별 호출 횟수(CALLS)와 누적 시간(MS)
+     LEDGER-READ                   저장 기록 전체를 도면에서 읽은 시간
+     LEDGER-WRITE                  저장 기록을 쓴 시간. 정상 확정에서 1회
+     COMPARE                       읽은 자료를 기준과 대조한 시간
+     DECODE                        저장 기록을 풀고 형식을 검사한 시간
+     GUARD                         도면 전체 재확인. 정상 확정에서 블록 2개이면 10회,
+                                   블록이 하나 늘 때마다 1회씩 늘고, 간섭 검사가
+                                   Off이면 1회 적습니다. 위 세 항목 일부 포함
+     GUARD-SAME                    전체 재확인을 생략한 자리. 정상 확정에서 7회
+     RECORD-TYPES                  저장 기록의 정수·실수 형식을 모두 확인한 횟수.
+                                   정상 확정에서 2회
+     ENCODE-SAME                   앞서 만든 저장 형식을 그대로 쓴 솔리드 정의 수.
+                                   블록 수와 같거나, 이 도면을 연 뒤 첫 확정에서는
+                                   적을 수 있습니다
+  CLICK-TOTAL-MS                   확정 클릭(또는 Enter)을 받아 확정이 끝날 때까지 걸린
+                                   시간. CLICK-CHECK, 입력 해제, COMMIT-TOTAL의 합과
+                                   비슷합니다
+  CLICK-CHECK-MS                   그중 클릭 직후 도면 전체 재확인 1회
+  CLICK-IO                         위 재확인의 하위 작업별 횟수와 시간
+  CANCEL-TOTAL-MS                  Esc 등으로 구동이 끝난 때부터 도면이 그대로인지
+                                   확인을 마칠 때까지 걸린 시간. 취소했거나 도면을 쓰기
+                                   전에 거부된 구동에만 나옵니다
+  CANCEL-CHECK-MS                  그중 도면 전체 확인. 시작이 거부된 경우에는 이 값과
+                                   CANCEL-IO만 나옵니다
+  CANCEL-IO                        위 확인의 하위 작업별 횟수와 시간
+
+Esc로 끝낸 구동에는 COMMIT과 CLICK 항목이 없고, 그 밖의 항목은 모두 나옵니다
+(R19M에서 고침). AutoCAD의 취소가 도면 확인의 바로 앞뒤에 걸리면 CANCEL 값은 빠질 수
+있습니다.
+
+COMMIT-TOTAL-MS에는 클릭 직후의 재확인과 입력 장치 해제가 포함되지 않습니다. 명령
+종료 후의 화면 처리는 어느 항목에도 포함되지 않습니다.
+PROFILE 시간은 COLLISION에 포함됩니다. IO는 다른 항목과 겹칩니다. 모두 더하지 마세요.
+짧은 작업은 AutoCAD 시계 해상도(약 15.6 ms) 때문에 0 ms로 보일 수 있습니다.
+
+5   실기 확인 항목
+
+실기에서 확인된 것은 정상 확정(C3DEX19_FLAT에서 R19C 2회, R19D·R19E·R19F·R19G·R19K
+각 1회, C3DEX15_LEVER와 C3DEX16_CAM에서 R19K 각 1회), U·REDO(R19E의 C3DEX19_FLAT),
+그리고 되돌린 다음의 첫 CMOVE를 구동하다가 Esc로 취소한 것(R19L의 360면 평판 1회)
+입니다. 아래 항목은 모의 도면에서만 확인했습니다. 직접 확인해 주세요.
+
+이 판에서 바뀐 표시
+
+ [ ] 4장의 (다): Esc로 끝낸 뒤 C3DRESULT에 START-TOTAL-MS와 CANCEL-TOTAL-MS가 함께
+     나옴
+
+R19L에서 바뀐 시작
+
+ [ ] 4장의 (가): 정상 구동과 확정. START-IO에 DECODE-EXACT가 있고 START-TOTAL-MS가
+     R19K보다 짧음
+ [ ] 4장의 (나): U 다음에 바로 구동하고 확정. 움직이기 전에 부품이 U로 돌아온 자리에
+     있고 START-RECONCILE-MS가 나옴
+ [ ] REDO 다음에 바로 구동하고 확정. START-RECONCILE-MS가 나옴
+
+아직 실기로 확인하지 않은 동작
+
+ [ ] C3DEX15_LEVER와 C3DEX16_CAM에서 U: 움직인 부품이 모두 함께 되돌아오고 REDO로
+     다시 적용 (R19K부터 한 번에 확정합니다)
+ [ ] 확정 직후 다시 CMOVE: 반대 방향으로 구동하고 확정
+ [ ] 비원형 캠이 아닌 기구에서 Esc: 모든 부품이 시작 자세로 복귀. C3DRESULT에
+     NO_APPLY와 CANCEL-CHECK-MS, Undo 항목이 늘지 않음
+ [ ] Esc로 취소한 뒤 바로 CMOVE로 다시 구동하고 확정
+ [ ] 구동하지 않고 바로 확정: NO_CHANGE, Undo 항목이 늘지 않음
+ [ ] 구동 중 Shift + 휠 버튼 드래그로 시점을 돌린 뒤 이어서 구동하고 확정
+ [ ] 롤러 모델: 역회전과 SPIN-DEG
+ [ ] 01~14, 17 가운데 하나 이상: 구동과 확정
+ [ ] 구동 중 Esc를 빠르게 두 번: 위와 같이 NO_APPLY. 확인이 두 번 끊기면 도면을 쓰지
+     않았어도 RECOVERY_BLOCKED로 끝납니다. 그때는 C3DRESULT 전체를 보관하고 CMOVE를
+     다시 실행해 정상으로 구동되는지 봅니다.
+ [ ] 저장한 사본을 다시 열어 재구동. 준비 명령은 다시 실행하지 않습니다.
+       APPLOAD        R19M 로더
+       C3DGSESSION    Restore → 부품 수와 연결을 확인하고 → Restore
+       C3DCOLLISION   ON → 최소 간격 0 (C3DEX01과 06은 2)
+       C3DPUSH        ON (C3DEX01과 06은 생략)
+       CMOVE          구동하고 확정
+
+정상 확정의 기준은 DRAG_COMMITTED와 LAST-CHECK의 COMMIT / PASS입니다. METHOD는
+C3DEX15_LEVER가 LEVER_SUPPORT / PAIRS 6, C3DEX16_CAM이 CAM_SUPPORT / PAIRS 3,
+비원형 캠이 PROFILE_SUPPORT / GAP 약 0 / STOP-GAP > 0입니다.
+
+문제가 생기면 그 도면을 덮어 저장하지 말고 C3DRESULT와 명령창 기록을 보관하세요.
+RECOVERY_BLOCKED는 복구를 확인하지 못했다는 뜻이며 성공이 아닙니다. 다음 CMOVE나
+CMATE가 이전 이동의 복구를 먼저 시도합니다. 그래도 계속 RECOVERY_BLOCKED이면 더
+구동하지 말고 저장하지 않은 채 도면을 다시 여세요. Undo 묶음을 닫은 뒤에 확인이
+실패한 경우에는 도면을 추가로 쓰지 않습니다.
+
+6   새 도면에서 모델 만들기 / 직접 만든 솔리드
+
+R19B와 같습니다. 빈 mm 도면 C3DEX18_BLANK.dxf를 직접 연 뒤 APPLOAD →
+C3DPROFILEBUILD → VS → R → C3DPROFILEPREP → CMOVE 순서입니다.
+  C3DPROFILEBUILD    Ellipse, Trilobe, Custom 중 하나와 Flat 또는 Roller 선택.
+                     Custom의 기본값은 기초 반지름 10, 행정 4, 상승각 140°,
+                     상단 정지각 40°, 하강각 140°입니다. 기초 반지름 3 mm 이상,
+                     반지름과 행정의 합 17 mm 이하, 각도 합 360° 이하.
+  C3DPROFILESET      메이트가 없는 mm 도면에서 캠 블록, 팔로워 블록 순서로 선택.
+                     캠은 XY 평면의 직선 변 12~720개로 닫힌 엄격한 볼록 다각형을
+                     Z 방향으로 일정하게 돌출한 단일 3DSOLID 블록이어야 합니다.
+이전 예제 18, 18B, 18C도 이 ZIP에 함께 있습니다. 준비 명령은 C3DPROFILEPREP입니다.
