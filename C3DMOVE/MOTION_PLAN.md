@@ -476,7 +476,7 @@ flowchart TD
 - **이전 방식으로 돌아가는 경우** · 서로 다른 솔리드 정의가 8개를 넘거나, 확인이 맞지 않거나, 롤백이 시작되면 저장한 기록에서 값과 형식을 다시 구한다.
 - **바꾸지 않은 것** · 저장 형식과 저장 내용, 대조하는 항목, 정수와 실수의 구별, Undo와 복구 절차, `CMOVE`의 시작과 이동, Esc 뒤의 확인, DLL.
 
-`COMMIT-IO`의 `GUARD`는 10 → 7회, `GUARD-SAME`은 7 → 10회다. `DECODE-SAME` 1회가 새로 나온다. `CLICK-CHECK-MS`와 `CLICK-IO`는 재는 대상이 없어져 나오지 않는다. 줄어드는 시간은 [예상과 실기 확인 항목](COLLISION_TESTS.md#r19p-확정-단축)에 있다.
+`COMMIT-IO`의 `GUARD`는 10 → 7회, `GUARD-SAME`은 7 → 10회다. `DECODE-SAME` 1회가 새로 나온다. `CLICK-CHECK-MS`와 `CLICK-IO`는 재는 대상이 없어져 나오지 않는다. 줄어든 시간은 [실기 결과](COLLISION_TESTS.md#r19p-확정-단축)에 있다.
 
 ## R19O 재동기화의 형식 확인 1회
 
