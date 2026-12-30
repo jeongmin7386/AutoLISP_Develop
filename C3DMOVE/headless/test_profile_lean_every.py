@@ -130,15 +130,23 @@ class OutsideChangeTests(OnLean, mechanisms.OutsideChangeTests):
     """Each change is refused with the drawing as before, or as an unfinished group that the next command restores."""
     SELECTED = (("slider", "scan 2", "solid text"), ("slider", "undo begin 1", "ledger value"),
                 ("slider", "undo begin 1", "block row"), ("slider", "blocktypes 2", "ledger value"),
-                ("slider", "blocktypes 4", "ledger value"), ("slider", "blocktypes 5", "ledger type"),
-                ("slider", "undo end 1", "owner handle"), ("push", "entmod 1", "extra solid row"),
-                ("lever", "entmod 3", "owner handle"), ("linked", "entmod 3", "integer as real"))
+                ("slider", "blocktypes 4", "ledger value"), ("slider", "blocktypes 4", "ledger type"),
+                ("slider", "blocktypes 5", "ledger type"), ("slider", "undo end 1", "owner handle"),
+                ("push", "entmod 1", "extra solid row"), ("lever", "entmod 3", "owner handle"),
+                ("linked", "entmod 3", "integer as real"))
 
     @staticmethod
     def steps(name):
         n = BLOCKS[name]
         return ("scan 1", "scan 2", "undo begin 1", *[f"entmod {i+1}" for i in range(n)], "store 1", "undo end 1",
                 *[f"blocktypes {i+1}" for i in range(n+5)])
+
+    @classmethod
+    def unmet(cls, name, kind):
+        """Two full reads stay behind the stored record, one less than before. The one in front of it is the last whose
+        change of types is still met: the record is read back directly behind its write, with all types."""
+        last = cls.steps(name)[-2:]
+        return ("undo end 1", *last) if kind in cls.TYPES else last[-1:] if kind == "ledger value" else ()
 
 
 for _pair in OutsideChangeTests.table():
