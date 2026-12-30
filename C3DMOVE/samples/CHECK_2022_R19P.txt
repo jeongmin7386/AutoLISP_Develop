@@ -1,0 +1,161 @@
+﻿C3DMOVE L27 R19P   |   AutoCAD 2022 x64
+남은 실기 확인 순서
+
+START_HERE.txt 5장에 빈칸으로 남은 9개 항목을 도면 4개로 한 번에 봅니다. CMOVE는 10번,
+C3DRESULT는 9번입니다. 새 판이 아니므로 쓰던 R19P 폴더를 그대로 쓰세요.
+
+모의 도면에서 이 순서를 실행해 아래에 적은 결과를 모두 얻었습니다. 다만 모의 도면은
+AutoCAD의 Undo와 키 입력을 흉내만 냅니다. 실제로도 맞는지는 AutoCAD 2022에서 봐야 합니다.
+
+0   도면을 열 때마다
+
+   OPEN         그 장에 적힌 예제 DXF. 저장한 적이 없는 원본이어야 합니다
+   VS → R       실제(Realistic)
+   APPLOAD      C3D_Load_1_86_2_L27_R19P.lsp
+                [C3D L27-R19P] JOG=READY / COLLISION=READY가 나오면 됩니다
+   준비 명령    그 장에 적힌 명령을 한 번. READY가 나오면 됩니다
+                열린 Undo 묶음을 끝낼지 물으면 End를 고르세요
+
+  • 1장을 시작하기 전에 작업을 저장하고 AutoCAD를 껐다 켜세요.
+  • 오른쪽 화살표가 반시계 방향, 왼쪽 화살표가 시계 방향입니다. 마우스로 돌려도 됩니다.
+  • REDO는 U 바로 다음에 실행하세요. 사이에 다른 명령이 끼면 REDO가 되지 않습니다.
+  • C3DRESULT는 마지막 CMOVE의 결과를 보여 줍니다. U와 REDO 뒤에 실행해도 됩니다.
+  • COPYHIST는 그 도면의 명령창 기록을 복사합니다. 메모장 하나에 차례로 붙여 넣으세요.
+  • 도면 4개는 서로 관계가 없습니다. 결과가 다르면 5장을 보고 다음 장으로 넘어가세요.
+
+1   레버            C3DEX15_LEVER.dxf   /   C3DLEVERPREP
+
+   1   CMOVE        하늘색 레버의 오른쪽 끝을 고르고, 멈출 때까지 반시계 방향으로 돌린 뒤
+                    Esc
+                    [ ] 하늘색, 초록색, 보라색 레버가 모두 처음 자리로 돌아옴
+   2   C3DRESULT    (가)
+                    [ ] NO_APPLY
+   3   CMOVE        하늘색 레버를 조금 돌리고 Esc
+   4   CMOVE        다른 명령을 끼우지 말고 바로 실행합니다. 초록색 레버가 움직이기
+                    시작하면 멈추고 Enter. 끝까지 올리지 마세요
+                    [ ] DRAG_COMMITTED
+   5   C3DRESULT    (나)
+   6   CMOVE        하늘색 레버를 멈출 때까지 더 돌리고 Enter
+                    [ ] 4단계의 자리에서 이어서 움직이고 DRAG_COMMITTED
+   7   U            한 번
+                    [ ] 세 레버가 함께 4단계의 자리로 돌아옴
+   8   REDO         한 번
+                    [ ] 세 레버가 함께 다시 올라감
+   9   C3DRESULT    (다)
+  10   CMOVE        하늘색 레버를 고르고 마우스를 움직이지 않은 채 Enter
+                    [ ] NO_CHANGE
+  11   C3DRESULT    (라)
+  12   U            한 번씩 실행하고, 세 레버가 모두 처음 자리에 오면 멈춥니다
+                    [ ] 레버가 움직인 것은 두 번. 먼저 4단계의 자리로, 다음에 처음 자리로
+                        (Esc와 움직이지 않은 확정이 Undo 단계를 더하지 않았다는 뜻입니다)
+  13   COPYHIST     붙여 넣은 뒤 CLOSE. 저장하지 않습니다
+
+2   원형 캠과 다시 열기            C3DEX16_CAM.dxf   /   C3DCAMPREP
+
+   1   CMOVE        하늘색 캠의 오른쪽 끝을 고르고, 초록색 판이 조금 올라갈 때까지 반시계
+                    방향으로 돌린 뒤 Enter. 끝까지 올리지 마세요
+                    [ ] DRAG_COMMITTED
+   2   U            한 번
+                    [ ] 캠과 초록색 판이 함께 처음 자리로 돌아옴
+   3   REDO         한 번
+                    [ ] 캠과 초록색 판이 함께 다시 올라감
+   4   C3DRESULT    (마)
+   5   SAVEAS       파일 유형을 AutoCAD 2018 도면(*.dwg)으로 고르고 CAM_COPY로 저장
+   6   COPYHIST     붙여 넣은 뒤 CLOSE
+   7   OPEN         CAM_COPY.dwg, 이어서 VS → R
+   8   APPLOAD      로더만 불러옵니다. 준비 명령은 실행하지 않습니다
+   9   C3DGSESSION  Restore → 부품 2개와 PIN, SLIDER를 확인하고 → Restore
+                    [ ] SESSION_RESTORED
+  10   C3DCOLLISION ON → 0
+  11   C3DPUSH      ON
+  12   CMOVE        하늘색 캠을 고르고 멈출 때까지 반시계 방향으로 돌린 뒤 Enter
+                    [ ] 저장한 자리에서 이어서 움직이고 DRAG_COMMITTED
+  13   C3DRESULT    (바)
+  14   COPYHIST     붙여 넣은 뒤 CLOSE. 저장하지 않습니다
+
+3   90면 롤러       C3DEX19D_ROLLER_LIGHT.dxf   /   C3DPROFILEPREP
+
+   1   CMOVE        하늘색 캠의 오른쪽 가장자리를 고르고 반시계 방향으로 돌립니다. 초록색
+                    롤러가 올라가면 Esc를 빠르게 두 번
+                    [ ] 캠과 롤러가 함께 처음 자리로 돌아옴
+   2   C3DRESULT    (사)
+                    [ ] NO_APPLY. RECOVERY_BLOCKED가 나오면 5장을 보세요
+   3   CMOVE        같은 자리를 고르고 이번에는 시계 방향으로 돌립니다. 도중에 Shift를
+                    누른 채 휠 버튼으로 끌어 시점을 돌린 다음 둘 다 놓습니다. 이어서
+                    롤러가 가장 높이 올라갈 때까지 더 돌리고(모두 반 바퀴쯤) Enter
+                    [ ] 시점을 돌린 뒤에도 캠과 롤러가 튀지 않고 이어서 움직임
+                    [ ] 롤러 위의 금색 선이 캠과 반대로 반시계 방향으로 돎
+                    [ ] DRAG_COMMITTED
+   4   C3DRESULT    (아)
+                    [ ] ANGLE-DEG는 음수, SPIN-DEG는 양수
+   5   COPYHIST     붙여 넣은 뒤 CLOSE. 저장하지 않습니다
+
+4   합류            C3DEX12_MERGE.dxf   /   C3DMERGEPREP
+
+   1   CMOVE        왼쪽의 긴 하늘색 블록을 고르고, 멈출 때까지 오른쪽으로 옮긴 뒤 Enter
+                    [ ] 블록 다섯 개가 모두 움직이고 DRAG_COMMITTED
+   2   U            한 번
+                    [ ] 다섯 블록이 함께 처음 자리로 돌아옴
+   3   REDO         한 번
+                    [ ] 다섯 블록이 함께 다시 움직임
+   4   C3DRESULT    (자)
+   5   COPYHIST     붙여 넣은 뒤 CLOSE. 저장하지 않습니다
+
+5   다르게 나왔을 때
+
+실패가 아닌 경우
+
+  • 구동이 시작되지 않고 CANCELLED나 'HOLD / 메이트된 부품을 선택하세요.'로 끝남
+      빈 곳이나 다른 솔리드를 고른 것입니다. 하늘색 부품을 골라 같은 단계를 다시 하세요.
+  • U를 실행해도 움직이는 부품이 없음
+      도면을 바꾸지 않은 앞의 명령이 한 단계로 잡힌 것입니다. 부품이 움직일 때까지
+      한 번씩 더 실행하세요. REDO도 U를 실행한 횟수만큼 이어서 실행합니다.
+  • 1장 10단계가 DRAG_COMMITTED로 끝남
+      고른 뒤 마우스가 조금 움직인 것입니다. 10, 11단계를 한 번 더 하세요. 12단계에서
+      레버가 움직이는 횟수도 그만큼 늘어납니다.
+  • 3장의 (사)가 RECOVERY_BLOCKED
+      두 번째 Esc가 도면을 확인하는 도중에 걸린 것입니다. 도면에는 아무것도 쓰지 않은
+      상태입니다. 그대로 3단계로 가세요. DRAG_COMMITTED로 끝나면 정상입니다.
+  • 2장 12단계가 HOLD / G6_LEGACY_SESSION_REQUIRED
+      9단계의 C3DGSESSION을 빠뜨린 것입니다. 9단계부터 다시 하세요.
+
+실패인 경우
+
+  • U, REDO, Esc 다음에 함께 움직였던 부품 가운데 일부만 돌아옴
+  • 3장의 (사)가 아닌 곳에서 RECOVERY_BLOCKED
+  • C3DGSESSION이 SESSION_RESTORED로 끝나지 않음. 준비 명령을 다시 실행하지 마세요
+  • 그 밖에 HOLD나 DRAG_ROLLED_BACK, 오류로 끝남
+
+  그 도면에서는 더 구동하지 마세요. 화면을 캡처하고 C3DRESULT와 COPYHIST로 기록을 남긴 뒤
+  저장하지 않고 닫습니다. 다음 장으로 넘어가도 됩니다.
+
+6   보내 주실 것
+
+메모장에 모은 기록 5개(1장, 2장의 원본과 CAM_COPY, 3장, 4장)를 그대로 붙여 주세요.
+아래 값을 직접 맞춰 볼 필요는 없습니다. 다르게 보인 곳이 있으면 장과 단계 번호를 함께
+적어 주세요. 레버와 원형 캠의 확정 시간도 이 기록에서 얻습니다. R19P로는 아직 재지 않은
+값입니다.
+
+기록과 대조할 값 (모의 도면과 캠 윤곽 계산에서 얻었습니다)
+
+  결과   STATUS            그 밖의 값
+  (가)   NO_APPLY          LEVER_SUPPORT / CANCEL-CHECK-MS가 나옴
+  (나)   DRAG_COMMITTED    COMMIT / PASS / LEVER_SUPPORT
+  (다)   DRAG_COMMITTED    COMMIT / PASS / LEVER_SUPPORT / PAIRS 6
+                           A-DEG 29.6865, B-DEG 26.2714, C-DEG 19.77
+                           START-RECONCILE-MS는 없음
+  (라)   NO_CHANGE         START-RECONCILE-MS가 나옴 (REDO 다음의 첫 CMOVE)
+  (마)   DRAG_COMMITTED    COMMIT / PASS / CAM_SUPPORT / PAIRS 3
+  (바)   DRAG_COMMITTED    COMMIT / PASS / CAM_SUPPORT / PAIRS 3
+                           ANGLE-DEG 48.5904, FOLLOWER-Y 13.0
+  (사)   NO_APPLY          PROFILE_SUPPORT
+  (아)   DRAG_COMMITTED    COMMIT / PASS / PROFILE_SUPPORT / KIND ROLLER / FACETS 90
+                           ORBIT-COUNT 1 이상
+                           ANGLE-DEG −180    FOLLOWER-Y 17.0       SPIN-DEG 693.2
+                           ANGLE-DEG −200    FOLLOWER-Y 17.0       SPIN-DEG 786.5
+                           ANGLE-DEG −220    FOLLOWER-Y 17.0       SPIN-DEG 879.8
+                           그 사이에서 FOLLOWER-Y는 16.99~17.0입니다
+  (자)   DRAG_COMMITTED    COMMIT / PASS / PAIRS 15
+
+  움직인 확정에서 COMMIT-IO의 GUARD는 레버 8회, 원형 캠과 롤러 7회, 합류 10회입니다.
+  LEDGER-WRITE는 모두 1회입니다.
