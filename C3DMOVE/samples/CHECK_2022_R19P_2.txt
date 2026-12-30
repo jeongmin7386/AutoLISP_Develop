@@ -1,0 +1,95 @@
+﻿C3DMOVE L27 R19P   |   AutoCAD 2022 x64
+남은 실기 확인 2 / 레버의 REDO, 확정 다음의 Esc, 롤러의 시계 방향
+
+CHECK_2022_R19P.txt로 얻은 결과 9건은 자세와 작업 횟수가 모두 계산과 같았습니다. 그때
+확인되지 않은 세 가지만 도면 2개로 봅니다. CMOVE는 5번, C3DRESULT는 3번입니다. 새 판이
+아니므로 쓰던 R19P 폴더를 그대로 쓰세요.
+
+  • 레버의 REDO        지난번에는 AutoCAD가 '복구할 것이 없음'이라고 답했고, 레버는 U로
+                       돌아간 자리에 그대로 있었습니다. 까닭은 아직 모릅니다
+  • 확정 다음의 Esc    Undo 단계가 늘지 않는지 봅니다. 지난 순서로는 알 수 없었습니다
+  • 롤러의 시계 방향   지난번에는 두 번 모두 반시계 방향이었습니다
+
+모의 도면에서 이 순서를 실행해 아래에 적은 결과를 모두 얻었습니다. 다만 모의 도면은
+AutoCAD의 Undo를 흉내만 내므로 REDO가 실제로 되는지는 알려 주지 못합니다.
+
+0   도면을 열 때마다
+
+   OPEN         그 장에 적힌 예제 DXF. 저장한 적이 없는 원본이어야 합니다
+   VS → R       실제(Realistic)
+   APPLOAD      C3D_Load_1_86_2_L27_R19P.lsp
+                [C3D L27-R19P] JOG=READY / COLLISION=READY가 나오면 됩니다
+   준비 명령    그 장에 적힌 명령을 한 번. READY가 나오면 됩니다
+                열린 Undo 묶음을 끝낼지 물으면 End를 고르세요
+
+  • 시작하기 전에 작업을 저장하고 AutoCAD를 껐다 켜세요.
+  • 오른쪽 화살표가 반시계 방향, 왼쪽 화살표가 시계 방향입니다.
+
+1   레버            C3DEX15_LEVER.dxf   /   C3DLEVERPREP
+
+   1   CMOVE        하늘색 레버의 오른쪽 끝을 고르고, 반시계 방향으로 조금 돌린 뒤 Esc
+                    [ ] 처음 자리로 돌아옴
+   2   CMOVE        다른 명령을 끼우지 말고 바로 실행합니다. 초록색 레버가 움직이기
+                    시작하면 멈추고 Enter. 끝까지 올리지 마세요
+                    [ ] DRAG_COMMITTED
+   3   C3DRESULT    (차)
+   4   CMOVE        하늘색 레버를 멈출 때까지 더 돌리고 Enter
+                    [ ] DRAG_COMMITTED
+   5   U            한 번
+                    [ ] 세 레버가 함께 2단계의 자리로 돌아옴
+   6   REDO         U 바로 다음에 한 번. 둘 사이에 휠을 굴리거나 화면을 클릭하지 마세요
+                    [ ] 세 레버가 함께 다시 올라감
+                    이번에도 '복구할 것이 없음'이 나오면 그대로 7단계로 가세요
+   7   CMOVE        하늘색 레버를 시계 방향으로 조금 돌린 뒤 Esc
+                    [ ] 돌리기 전의 자리로 돌아옴
+   8   C3DRESULT    (카)
+                    [ ] NO_APPLY
+   9   U            한 번
+                    [ ] 레버가 바로 움직여 2단계의 자리로 돌아옴
+                        (6단계에서 REDO가 되지 않았으면 처음 자리로 돌아옵니다)
+  10   REDO         휠을 굴려 화면을 조금 확대한 다음 한 번. 되지 않아도 실패가 아닙니다
+                    화면을 움직이면 REDO가 막히는지 가리려는 단계입니다
+  11   COPYHIST     메모장에 붙여 넣은 뒤 CLOSE. 저장하지 않습니다
+
+2   90면 롤러       C3DEX19D_ROLLER_LIGHT.dxf   /   C3DPROFILEPREP
+
+   1   CMOVE        하늘색 캠의 오른쪽 가장자리를 고르고 왼쪽 화살표를 누르고 있습니다.
+                    롤러가 가장 높이 올라가면(반 바퀴쯤) 놓고 Enter
+                    [ ] 캠은 시계 방향으로, 롤러 위의 금색 선은 반시계 방향으로 돎
+                    [ ] DRAG_COMMITTED
+   2   C3DRESULT    (타)
+                    [ ] ANGLE-DEG는 음수, SPIN-DEG는 양수
+   3   COPYHIST     메모장에 붙여 넣은 뒤 CLOSE. 저장하지 않습니다
+
+3   다르게 나왔을 때
+
+실패가 아닌 경우
+
+  • 구동이 시작되지 않고 CANCELLED나 'HOLD / 메이트된 부품을 선택하세요.'로 끝남
+      빈 곳이나 다른 솔리드를 고른 것입니다. 하늘색 부품을 골라 같은 단계를 다시 하세요.
+  • U를 한 번 실행해도 움직이는 부품이 없음
+      도면을 바꾸지 않은 앞의 명령이 한 단계로 잡힌 것입니다. 부품이 움직일 때까지 한 번씩
+      더 실행하세요. 6단계의 REDO도 U를 실행한 횟수만큼 실행합니다. 9단계에서 이렇게 되면
+      Esc가 Undo 단계를 더한 것입니다. 횟수는 명령창 기록에 남으므로 적지 않아도 됩니다.
+
+실패인 경우
+
+  • U, REDO, Esc 다음에 함께 움직였던 부품 가운데 일부만 돌아옴
+  • RECOVERY_BLOCKED, HOLD, DRAG_ROLLED_BACK 또는 오류로 끝남
+
+  그 도면에서는 더 구동하지 마세요. 화면을 캡처하고 C3DRESULT와 COPYHIST로 기록을 남긴 뒤
+  저장하지 않고 닫습니다. 1장이 실패해도 2장은 할 수 있습니다.
+
+4   보내 주실 것
+
+메모장에 모은 기록 2개를 그대로 붙여 주세요. 아래 값을 직접 맞춰 볼 필요는 없습니다.
+
+  결과   STATUS            그 밖의 값
+  (차)   DRAG_COMMITTED    COMMIT / PASS / LEVER_SUPPORT
+  (카)   NO_APPLY          CANCEL-CHECK-MS와 START-RECONCILE-MS가 나옴
+                           REDO가 되었으면 B-DEG 26.2714, C-DEG 19.77
+                           되지 않았으면 B-DEG와 C-DEG가 (차)와 같음
+  (타)   DRAG_COMMITTED    COMMIT / PASS / PROFILE_SUPPORT / KIND ROLLER / FACETS 90
+                           ANGLE-DEG −180    FOLLOWER-Y 17.0       SPIN-DEG 693.2
+                           ANGLE-DEG −200    FOLLOWER-Y 17.0       SPIN-DEG 786.5
+                           ANGLE-DEG −220    FOLLOWER-Y 17.0       SPIN-DEG 879.8
